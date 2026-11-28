@@ -7566,38 +7566,29 @@ function convertPricingBasis(amount, basis, pax){
 
 
 function renderHoneymoonPaxMode(){
+  // V85: works both ways. Honeymoon -> couple labels + lock child fields;
+  // any other package -> restore the original pax labels and unlock fields.
+  // Only touches the Pax section (old version renamed every label containing "adult", e.g. flight).
   const honeymoon = !!C.isHoneymoonPackage;
-  if(!honeymoon) return;
-
-  // Honeymoon uses couple quantity instead of pax.
-  document.querySelectorAll('label').forEach(el=>{
-    const t=(el.textContent||'').toLowerCase();
-    if(t.includes('adult')) el.textContent='Number of Couple';
-    if(t.includes('child with bed')) el.textContent='Couple';
-    if(t.includes('child no bed') || t.includes('infant')) el.textContent='-';
-    if(t.includes('discount') && t.includes('pax')) el.textContent='Discount / Couple';
-  });
-
-  const apInput = document.getElementById('ap');
-  const wpInput = document.getElementById('wp');
-  const cpInput = document.getElementById('cp');
-  const ipInput = document.getElementById('ip');
-
+  const coupleLabels={ap:'Number of Couple',wp:'Couple',cp:'-',ip:'-',ir:'-',disc:'Discount / Couple'};
+  const locked=['wp','cp','ip'];
+  for(const id of Object.keys(coupleLabels)){
+    const input=document.getElementById(id); if(!input) continue;
+    const label=input.previousElementSibling&&input.previousElementSibling.tagName==='LABEL'?input.previousElementSibling:null;
+    if(label){
+      if(label.dataset.origLabel===undefined) label.dataset.origLabel=label.textContent;
+      label.textContent=honeymoon?coupleLabels[id]:label.dataset.origLabel;
+    }
+  }
+  const apInput=document.getElementById('ap');
   if(apInput){
-    apInput.dataset.mode='couple';
-    apInput.placeholder='Number of Couple';
+    if(honeymoon){apInput.dataset.mode='couple';apInput.placeholder='Number of Couple';}
+    else{delete apInput.dataset.mode;apInput.placeholder='';}
   }
-  if(wpInput){
-    wpInput.value=0;
-    wpInput.disabled=true;
-  }
-  if(cpInput){
-    cpInput.value=0;
-    cpInput.disabled=true;
-  }
-  if(ipInput){
-    ipInput.value=0;
-    ipInput.disabled=true;
+  for(const id of locked){
+    const el=document.getElementById(id); if(!el) continue;
+    if(honeymoon){el.value=0;el.disabled=true;}
+    else{el.disabled=false;}
   }
 }
 
