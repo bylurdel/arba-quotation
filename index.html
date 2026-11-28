@@ -8141,12 +8141,15 @@ function buildWhatsAppSummary(){
     addonLines.push(`🔹 Additional charge: ${waMoney(xb)}/booking`);
   }
 
-  // Flight
+  // Flight — V85: own section, shown between Package and Add-on
+  const flightLines=[];
+  let flightTotal=0;
   if(useFlight){
-    if(ap&&af)addonLines.push(`✈️ Flight Adult: ${waMoney(af)}/pax × ${ap} = ${waMoney(af*ap)}`);
-    if(wp&&childF)addonLines.push(`✈️ Flight CWB: ${waMoney(childF)}/pax × ${wp} = ${waMoney(childF*wp)}`);
-    if(cp&&childF)addonLines.push(`✈️ Flight CNB: ${waMoney(childF)}/pax × ${cp} = ${waMoney(childF*cp)}`);
-    if(ip&&infF)addonLines.push(`✈️ Flight Infant: ${waMoney(infF)}/pax × ${ip} = ${waMoney(infF*ip)}`);
+    const fl=(label,rate,qty)=>{if(qty&&rate){flightLines.push(`${label} ${waMoney(rate)}/pax × ${qty} = ${waMoney(rate*qty)}`);flightTotal+=rate*qty;}};
+    fl('Adult',af,ap);
+    fl('CWB',childF,wp);
+    fl('CNB',childF,cp);
+    fl('Infant',infF,ip);
   }
 
   // Customization items
@@ -8178,10 +8181,6 @@ function buildWhatsAppSummary(){
     }
   }
 
-  if(addonLines.length){
-    x.push('',`*Add-on:*`,...addonLines);
-  }
-
   // ----------------------------------------------------------
   // Totals
   // Grand is already the final amount after discount.
@@ -8192,6 +8191,18 @@ function buildWhatsAppSummary(){
   )||0;
 
   const totalBeforeDiscount=numericGrand+totalSaving;
+
+  // V85 layout: Package -> Flight -> Add-on, each with its own total.
+  if(flightLines.length){
+    const airline=($('air').value||'').trim();
+    x.push('',`*✈️ Flight${airline?' ('+airline+')':''}:*`,...flightLines,'',`*Flight Total: ${waMoney(flightTotal)}*`);
+  }
+  if(addonLines.length){
+    // Add-on total = everything in the before-discount total that is not package or flight.
+    const addonTotal=Math.max(totalBeforeDiscount-packageTotal-flightTotal,0);
+    x.push('',`*Add-on:*`,...addonLines);
+    if(addonTotal)x.push('',`*Add-on Total: ${waMoney(addonTotal)}*`);
+  }
 
   x.push('',`*Total Before Discount: ${waMoney(totalBeforeDiscount)}*`);
 
