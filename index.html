@@ -8021,8 +8021,8 @@ function buildWhatsAppSummary(){
   // Header
   // ----------------------------------------------------------
   const x=[
-    `${flag} *PT ${tripName}${duration&&duration!=='-'?' '+duration:''}*`,
-    `📅 Date: ${startText} – ${endText}`
+    `*PT ${tripName}${duration&&duration!=='-'?' '+duration:''}*`,
+    `Date: ${startText} – ${endText}`
   ];
 
   const paxParts=[];
@@ -8034,10 +8034,10 @@ function buildWhatsAppSummary(){
     if(cp)paxParts.push(`${cp} Child${cp>1?'ren':''} (no bed)`);
     if(ip)paxParts.push(`${ip} Infant${ip>1?'s':''}`);
   }
-  x.push(`${C.isHoneymoonPackage?'💑 Couple':'👥 Pax'}: ${paxParts.length?paxParts.join(', '):'-'}`);
+  x.push(`${C.isHoneymoonPackage?'Couple':'Pax'}: ${paxParts.length?paxParts.join(', '):'-'}`);
 
   const customer=$('cust').value.trim();
-  if(customer)x.push(`👤 Customer: ${customer}`);
+  if(customer)x.push(`Customer: ${customer}`);
 
   x.push('',`*Package Price:*`);
 
@@ -8086,7 +8086,7 @@ function buildWhatsAppSummary(){
 
   // Peak / super peak.
   season.lines.forEach(sl=>{
-    const icon=sl.level==='super'?'🔶':'🔷';
+    const icon='🔹'; // V85: one bullet style for every add-on line
 
     if(sl.type==='pax_percent'){
       const adultTotal=(Number(sl.adultAmount)||0)*ap;
