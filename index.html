@@ -2004,6 +2004,46 @@ html body .hotel-opt .ho-main{display:flex !important;width:auto !important}
 html body #seasonAccommodationWrap{display:none !important}
 </style>
 
+<style id="v85-kb">
+/* V85: Quotation / Product Knowledge Base tabs */
+.ptq-tabs{display:inline-flex;gap:2px;padding:3px;background:#eceef1;border-radius:10px;margin:0 0 18px}
+html body .ptq-tab{background:transparent !important;border:0 !important;color:#6b7280 !important;padding:8px 16px !important;border-radius:8px !important;font-size:13px !important;font-weight:600 !important;cursor:pointer}
+html body .ptq-tab.active{background:#fff !important;color:#111827 !important;box-shadow:0 1px 2px rgba(0,0,0,.08) !important}
+.kb-workspace{display:none}
+html body.kb-mode .kb-workspace{display:block}
+html body.kb-mode #quotationWorkspace{display:none !important}
+.kb-head{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:12px 14px}
+.kb-head label{display:block}
+.kb-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#6b7280;margin:12px 0 14px}
+.kb-meta a{color:#111827;font-weight:600;text-decoration:none;border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.kb-meta a:hover{background:#f9fafb}
+.kb-topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+html body .kb-topic{background:#fff !important;border:1px solid #d1d5db !important;color:#374151 !important;border-radius:999px !important;padding:6px 12px !important;font-size:12px !important;font-weight:600 !important;cursor:pointer}
+html body .kb-topic.active{background:#111827 !important;border-color:#111827 !important;color:#fff !important}
+.kb-body{font-size:13px;line-height:1.6;color:#1f2937;overflow-wrap:anywhere}
+.kb-body h2{font-size:17px;margin:4px 0 6px;font-weight:650}
+.kb-body h3{font-size:14px;margin:18px 0 8px;font-weight:650}
+.kb-body p{margin:6px 0}
+.kb-body .ssub{color:#6b7280}
+.kb-body .kb-tablewrap{overflow-x:auto;margin:8px 0 12px;border:1px solid #e5e7eb;border-radius:8px}
+.kb-body table{border-collapse:collapse;width:100%;min-width:420px;font-size:12.5px}
+.kb-body th{background:#f9fafb;color:#6b7280;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid #e5e7eb}
+.kb-body td{padding:8px 10px;border-top:1px solid #f1f2f4;vertical-align:top}
+.kb-body tr:first-child td{border-top:0}
+.kb-body img{max-width:100%;height:auto;border-radius:8px}
+.kb-body details{border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;margin:8px 0}
+.kb-body summary{cursor:pointer;font-weight:600}
+.kb-body a{color:#b91c1c}
+.kb-body mark{background:#fef08a;color:inherit;padding:0 1px;border-radius:2px}
+.kb-body .kb-md h4{font-size:13px;margin:14px 0 4px}
+.kb-body .kb-md ul{margin:4px 0 8px;padding-left:18px}
+.kb-hit{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.kb-hit-src{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.kb-hit .kb-tablewrap{margin:0}
+.kb-loading{color:#6b7280;padding:14px 0}
+@media (max-width:700px){.kb-head{grid-template-columns:1fr}.ptq-tabs{display:flex}.ptq-tab{flex:1}}
+</style>
+
 <style id="v85-catalog-picker">
 .cat-picker{margin-bottom:6px}
 .cat-search-wrap{position:relative}
@@ -2036,6 +2076,10 @@ html body #seasonAccommodationWrap{display:none !important}
   </button>
 </div>
 
+<nav class="ptq-tabs" role="tablist" aria-label="Workspace">
+  <button type="button" class="ptq-tab active" data-view="quote" role="tab" aria-selected="true">Quotation</button>
+  <button type="button" class="ptq-tab" data-view="kb" role="tab" aria-selected="false">Product Knowledge Base</button>
+</nav>
 <div id="quotationWorkspace" class="workspace-panel active">
 <div class="grid">
 <div class="left">
@@ -2218,6 +2262,24 @@ html body #seasonAccommodationWrap{display:none !important}
 
 
 </div>
+
+<section id="kbWorkspace" class="kb-workspace" aria-label="Product Knowledge Base">
+  <div class="card kb-card">
+    <div class="kb-head">
+      <div class="kb-dest-wrap">
+        <label for="kbDest">Destinasi</label>
+        <select id="kbDest"><option value="">Memuatkan senarai…</option></select>
+      </div>
+      <div class="kb-search-wrap">
+        <label for="kbSearch">Cari dalam KB</label>
+        <input id="kbSearch" type="search" placeholder="contoh: tour guide, hiace, tolak, villa, nyepi" autocomplete="off">
+      </div>
+    </div>
+    <div class="kb-meta"><span id="kbMeta">Pilih destinasi.</span><a id="kbFull" href="https://prod-at22.github.io/pt-kb-house/" target="_blank" rel="noopener">Buka KB penuh ↗</a></div>
+    <div id="kbTopics" class="kb-topics" role="tablist"></div>
+    <div id="kbBody" class="kb-body"><div class="note">Pilih destinasi untuk lihat add-on, harga tambah/tolak, surcharge, transport dan hotel.</div></div>
+  </div>
+</section>
 
 <div id="customizeWorkspace" class="workspace-panel">
   <div id="customCard" class="custom-workspace">
@@ -8665,6 +8727,7 @@ addRate();calc();
     if(!it||busy)return;busy=true;
     list.classList.add('hide');q.value=it.dest+(it.tier?' · '+it.tier:'')+' '+it.dur;
     const pdfUrl=BASE+it.href.replace(/\.html$/,'.pdf');
+    window.__catHref=it.href;
     st.textContent='Sedang tarik catalog '+it.dest+' '+it.tier+'…';
     try{
       const r=await fetch(pdfUrl,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -8870,6 +8933,197 @@ addRate();calc();
   }
   window.addEventListener('load',()=>setTimeout(hookCalc,0));
   document.addEventListener('DOMContentLoaded',()=>setTimeout(hookCalc,0));
+})();
+</script>
+<script>
+/* V85: Product Knowledge Base tab — reads ARBA PT KB House pages (embedded kbdata JSON) */
+(function(){
+  const KB='https://prod-at22.github.io/pt-kb-house/';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // Topics shown in the tab. Each lists the block keys used by the new and old KB page formats.
+  const TOPICS=[
+    {id:'custom',   label:'Add-On & Tambah/Tolak', keys:['custom','CUSTOM_HTML']},
+    {id:'surcharge',label:'Surcharge',             keys:['surcharge','SURCHARGE_HTML']},
+    {id:'transport',label:'Transport & Guide',     keys:['transport','TRANSPORT_HTML']},
+    {id:'stay',     label:'Hotel',                 keys:['stay','STAY_HTML','ACC_HTML']},
+    {id:'pricing',  label:'Harga & Pakej',         keys:['pricing','PRICING_HTML']},
+    {id:'compare',  label:'Perbezaan Pakej',       keys:['compare','COMPARE_HTML']},
+    {id:'flight',   label:'Flight',                keys:['flight','FLIGHT_HTML','FLIGHT_RECO_HTML']},
+    {id:'freegift', label:'Free Gift',             keys:['freegift','FREEGIFT_HTML']},
+    {id:'notes',    label:'Nota Penting / FAQ',    keys:['__snapshot']}
+  ];
+  const ALIAS={korea:['seoul','jeju','udo','korea'],jepun:['tokyo','osaka','hokkaido','sapporo','jepun','japan'],turki:['istanbul','bursa','cappadocia','turki','turkey'],'new-zealand':['new zealand','nz'],dalat:['dalat','muine','hcm-dalat'],danang:['danang','hoi an'],'kk-kundasang':['kundasang','kota kinabalu','sabah'],'ho-chi-minh':['ho chi minh'],jogja:['jogja','jogjakarta','yogyakarta'],'surabaya-bromo-malang':['surabaya','bromo','malang'],'medan-lake-toba':['medan','toba'],'padang-bukittinggi':['padang','bukittinggi']};
+  let dests=[],cache={},current=null,topic='custom',loadSeq=0;
+
+  async function loadIndex(){
+    const sel=$('kbDest');
+    try{
+      const r=await fetch(KB,{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
+      const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+      dests=[...doc.querySelectorAll('a.row[href]')].map(a=>{
+        const tier=a.querySelector('.tier');const name=(a.querySelector('.dest')?.childNodes[0]?.textContent||a.textContent).trim();
+        return {slug:a.getAttribute('href').replace(/\/$/,''),name,country:tier?tier.textContent.trim():'',upd:(a.querySelector('.upd')?.textContent||'').replace('updated','').trim(),search:(a.dataset.search||'').toLowerCase()};
+      });
+      sel.innerHTML='<option value="">— Pilih destinasi —</option>'+dests.map(d=>`<option value="${esc(d.slug)}">${esc(d.name)}${d.country&&d.country!==d.name?' · '+esc(d.country):''}</option>`).join('');
+    }catch(err){
+      console.error('KB INDEX ERROR:',err);
+      sel.innerHTML='<option value="">Gagal load senarai KB</option>';
+      $('kbMeta').textContent='Tak dapat load KB (semak internet).';
+    }
+  }
+
+  // Pick the KB destination that matches the package chosen in the Quotation tab.
+  function guessDest(){
+    const src=[($('destination')||{}).value,($('pkg')||{}).value,window.__catHref||''].join(' ').toLowerCase();
+    if(!src.trim()||!dests.length)return null;
+    for(const [slug,words] of Object.entries(ALIAS)){if(words.some(w=>src.includes(w))&&dests.some(d=>d.slug===slug))return slug;}
+    let best=null,score=0;
+    for(const d of dests){
+      const toks=[...new Set(d.search.split(/[\s-]+/).filter(t=>t.length>2))];
+      const s=toks.filter(t=>new RegExp('\\b'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(src)).length;
+      if(s>score){score=s;best=d.slug;}
+    }
+    return best;
+  }
+
+  function sanitize(html){
+    const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');
+    doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,select,textarea,link,meta').forEach(n=>n.remove());
+    doc.querySelectorAll('*').forEach(el=>{
+      [...el.attributes].forEach(a=>{
+        const n=a.name.toLowerCase();
+        if(n.startsWith('on')||n==='style'||n==='id')el.removeAttribute(a.name);
+        if((n==='href'||n==='src')&&/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name);
+      });
+      if(el.tagName==='A'){el.setAttribute('target','_blank');el.setAttribute('rel','noopener');}
+      if(el.tagName==='IMG'){el.setAttribute('loading','lazy');}
+    });
+    doc.querySelectorAll('table').forEach(t=>{const w=doc.createElement('div');w.className='kb-tablewrap';t.replaceWith(w);w.appendChild(t);});
+    return doc.body.firstChild.innerHTML;
+  }
+
+  function mdToHtml(md){
+    const lines=String(md||'').split('\n');let out='',inList=false;
+    const inline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+    for(const raw of lines){
+      const l=raw.trimEnd();
+      if(/^\s*[-*]\s+/.test(l)){if(!inList){out+='<ul>';inList=true;}out+='<li>'+inline(l.replace(/^\s*[-*]\s+/,''))+'</li>';continue;}
+      if(inList){out+='</ul>';inList=false;}
+      if(/^#\s+/.test(l))out+='<h2>'+inline(l.replace(/^#\s+/,''))+'</h2>';
+      else if(/^##\s+/.test(l))out+='<h3>'+inline(l.replace(/^##\s+/,''))+'</h3>';
+      else if(/^#{3,}\s+/.test(l))out+='<h4>'+inline(l.replace(/^#+\s+/,''))+'</h4>';
+      else if(l.trim())out+='<p>'+inline(l)+'</p>';
+    }
+    if(inList)out+='</ul>';
+    return '<div class="kb-md">'+out+'</div>';
+  }
+
+  async function loadDest(slug){
+    const seq=++loadSeq;
+    current=slug||null;
+    const body=$('kbBody'),meta=$('kbMeta'),full=$('kbFull');
+    full.href=KB+(slug?slug+'/':'');
+    if(!slug){$('kbTopics').innerHTML='';body.innerHTML='<div class="note">Pilih destinasi untuk lihat add-on, harga tambah/tolak, surcharge, transport dan hotel.</div>';meta.textContent='Pilih destinasi.';return;}
+    const d=dests.find(x=>x.slug===slug);
+    meta.textContent=`Memuatkan KB ${d?d.name:slug}…`;
+    body.innerHTML='<div class="kb-loading">Memuatkan…</div>';
+    try{
+      if(!cache[slug]){
+        const r=await fetch(KB+slug+'/',{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
+        const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+        const data=JSON.parse(doc.getElementById('kbdata').textContent);
+        const blocks=Object.assign({},data.blocks||{},data);
+        const snap=data.snapshot||doc.getElementById('snapshot')?.textContent||'';
+        const sections={};
+        for(const t of TOPICS){
+          if(t.id==='notes'){if(snap)sections.notes=mdToHtml(snap);continue;}
+          const html=t.keys.map(k=>blocks[k]).filter(v=>typeof v==='string'&&v.trim()).join('');
+          if(html)sections[t.id]=sanitize(html);
+        }
+        cache[slug]={sections,status:data.meta?.statusText||(d&&d.upd?'Updated '+d.upd:'')};
+      }
+      if(seq!==loadSeq)return;
+      const c=cache[slug];
+      meta.textContent=`${d?d.name:slug}${c.status?' · '+c.status:''}`;
+      if(!c.sections[topic])topic=TOPICS.find(t=>c.sections[t.id])?.id||'custom';
+      renderTopics();render();
+    }catch(err){
+      if(seq!==loadSeq)return;
+      console.error('KB PAGE ERROR:',err);
+      meta.textContent='Gagal load KB destinasi ini.';
+      body.innerHTML=`<div class="note">Tak dapat baca KB ni dalam generator. <a href="${esc(KB+slug+'/')}" target="_blank" rel="noopener">Buka KB penuh</a>.</div>`;
+      $('kbTopics').innerHTML='';
+    }
+  }
+
+  function renderTopics(){
+    const c=cache[current]; if(!c)return;
+    $('kbTopics').innerHTML=TOPICS.filter(t=>c.sections[t.id]).map(t=>`<button type="button" class="kb-topic${t.id===topic&&!$('kbSearch').value.trim()?' active':''}" data-topic="${t.id}">${esc(t.label)}</button>`).join('');
+  }
+
+  function highlight(root,q){
+    if(!q)return;
+    const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
+    while(walker.nextNode())if(re.test(walker.currentNode.nodeValue))nodes.push(walker.currentNode);
+    nodes.forEach(n=>{const span=document.createElement('span');span.innerHTML=esc(n.nodeValue).replace(re,'<mark>$1</mark>');n.replaceWith(...span.childNodes);});
+  }
+
+  function render(){
+    const c=cache[current],body=$('kbBody'); if(!c)return;
+    const q=$('kbSearch').value.trim();
+    if(!q){body.innerHTML=c.sections[topic]||'<div class="note">Tiada maklumat untuk topik ini.</div>';return;}
+    // Search: show matching table rows (with their header) and paragraphs across every topic.
+    const ql=q.toLowerCase();let out='';
+    for(const t of TOPICS){
+      const html=c.sections[t.id]; if(!html)continue;
+      const tmp=document.createElement('div');tmp.innerHTML=html;
+      const hits=[];
+      tmp.querySelectorAll('table').forEach(tb=>{
+        const allRows=[...tb.querySelectorAll('tr')].filter(tr=>!tr.querySelector('th'));
+        const headHit=[...tb.querySelectorAll('th')].some(th=>th.textContent.toLowerCase().includes(ql));
+        // A match in the column header (e.g. "Harga Tolak") means the whole table is relevant.
+        const rows=headHit?allRows:allRows.filter(tr=>tr.textContent.toLowerCase().includes(ql));
+        if(!rows.length)return;
+        const head=tb.querySelector('thead')?.outerHTML||([...tb.querySelectorAll('tr')].find(tr=>tr.querySelector('th'))?.outerHTML||'');
+        let title='';let p=tb.closest('.kb-tablewrap')||tb;let prev=p.previousElementSibling;
+        while(prev&&!/^H[2-4]$/.test(prev.tagName))prev=prev.previousElementSibling;
+        if(prev)title=prev.textContent.trim();
+        hits.push(`${title?`<h3>${esc(title)}</h3>`:''}<div class="kb-tablewrap"><table>${head}<tbody>${[...new Set(rows)].map(r=>r.outerHTML).join('')}</tbody></table></div>`);
+      });
+      tmp.querySelectorAll('p,li,summary,h3,h4').forEach(el=>{if(!el.closest('table')&&el.textContent.toLowerCase().includes(ql))hits.push(`<p>${esc(el.textContent.trim())}</p>`);});
+      if(hits.length)out+=`<div class="kb-hit"><div class="kb-hit-src">${esc(t.label)}</div>${[...new Set(hits)].slice(0,30).join('')}</div>`;
+    }
+    body.innerHTML=out||`<div class="note">Tiada hasil untuk "${esc(q)}" dalam KB ${esc(current)}.</div>`;
+    highlight(body,q);
+  }
+
+  function setView(v){
+    document.body.classList.toggle('kb-mode',v==='kb');
+    document.querySelectorAll('.ptq-tab').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+    if(v==='kb'){
+      const g=guessDest();
+      if(g&&g!==current){$('kbDest').value=g;loadDest(g);}
+    }
+    try{localStorage.setItem('ptq_view',v);}catch(e){}
+    window.scrollTo(0,0);
+  }
+
+  document.addEventListener('click',e=>{
+    const tab=e.target.closest('.ptq-tab'); if(tab){setView(tab.dataset.view);return;}
+    const tp=e.target.closest('.kb-topic'); if(tp){topic=tp.dataset.topic;$('kbSearch').value='';renderTopics();render();}
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('kbDest').addEventListener('change',e=>loadDest(e.target.value));
+    let t;$('kbSearch').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{renderTopics();render();},150);});
+    loadIndex();
+  });
+  if(document.readyState!=='loading'){
+    $('kbDest').addEventListener('change',e=>loadDest(e.target.value));
+    let t;$('kbSearch').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{renderTopics();render();},150);});
+    loadIndex();
+  }
 })();
 </script>
 </body></html>
