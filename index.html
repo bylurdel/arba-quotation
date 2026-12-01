@@ -9664,4 +9664,149 @@ html body textarea#csItin{min-height:180px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="v85-quote-clean">
+/* V85: Quotation tab — calmer, denser layout. Styling only; every field/ID/handler is unchanged. */
+html body.theme-v41 #quotationWorkspace .card{padding:22px 24px !important;margin-bottom:12px !important;border-radius:14px !important;border-color:#e7e8eb !important}
+html body.theme-v41 #quotationWorkspace .card h2{font-size:15px !important;margin:0 0 14px !important}
+html body.theme-v41 #quotationWorkspace .sec{margin:22px 0 10px !important;padding-top:18px !important;border-top:1px solid #f0f1f3 !important;font-size:10.5px !important;letter-spacing:.09em !important;color:#8a8f98 !important}
+html body.theme-v41 #quotationWorkspace .card h2 + .sec,
+html body.theme-v41 #quotationWorkspace .qc-first{border-top:0 !important;padding-top:0 !important;margin-top:4px !important}
+
+/* inputs: shorter, quieter */
+html body.theme-v41 #quotationWorkspace input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html body.theme-v41 #quotationWorkspace select{height:38px !important;padding:7px 11px !important;font-size:13.5px !important;border-radius:8px !important;border-color:#dcdfe4 !important}
+html body.theme-v41 #quotationWorkspace textarea{font-size:13.5px !important;border-radius:8px !important;border-color:#dcdfe4 !important}
+html body.theme-v41 #quotationWorkspace input:hover:not(:focus),html body.theme-v41 #quotationWorkspace textarea:hover:not(:focus){border-color:#c4c8cf !important}
+html body.theme-v41 #quotationWorkspace label{font-size:11.5px !important;font-weight:500 !important;color:#5b616b !important;margin-bottom:4px !important}
+html body.theme-v41 #quotationWorkspace .fields,html body.theme-v41 #quotationWorkspace .fields3{gap:10px 12px !important}
+html body.theme-v41 #quotationWorkspace input[type=checkbox],html body.theme-v41 #quotationWorkspace input[type=radio]{width:16px !important;height:16px !important;min-height:0 !important;margin:0 !important;flex:0 0 16px}
+
+/* catalog card: small status line, link-style extras */
+html body.theme-v41 #quotationWorkspace #st{background:none !important;border:0 !important;padding:0 0 0 14px !important;margin:8px 0 0 !important;font-size:12px !important;color:#6b7280 !important;position:relative;line-height:1.5 !important}
+html body.theme-v41 #quotationWorkspace #st::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;border-radius:50%;background:#d1d5db}
+html body.theme-v41 #quotationWorkspace #st.good::before{background:#16a34a}
+html body.theme-v41 #quotationWorkspace #st.bad::before{background:#dc2626}
+html body.theme-v41 #quotationWorkspace #catPickStatus{margin-top:6px !important;font-size:12px !important}
+html body.theme-v41 #quotationWorkspace .card details:not(.optional-accordion){border:0 !important;background:none !important;padding:0 !important;margin:6px 0 0 !important;box-shadow:none !important}
+html body.theme-v41 #quotationWorkspace .card details:not(.optional-accordion) > summary{font-size:12px !important;color:#6b7280 !important;cursor:pointer;padding:4px 0 !important;list-style:none;display:inline-flex;align-items:center;gap:6px;background:none !important;border:0 !important;margin:0 !important}
+html body.theme-v41 #quotationWorkspace .card details:not(.optional-accordion) > summary::-webkit-details-marker{display:none}
+html body.theme-v41 #quotationWorkspace .card details:not(.optional-accordion) > summary::before{content:"›";display:inline-block;font-size:14px;line-height:1;transition:transform .15s;color:#9ca3af}
+html body.theme-v41 #quotationWorkspace .card details[open]:not(.optional-accordion) > summary::before{transform:rotate(90deg)}
+html body.theme-v41 #quotationWorkspace .card details:not(.optional-accordion) > summary:hover{color:#111827 !important}
+html body.theme-v41 #quotationWorkspace .qc-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding-top:12px;border-top:1px solid #f0f1f3}
+html body.theme-v41 #quotationWorkspace .qc-links details{margin:0 !important;flex:0 0 auto}
+html body.theme-v41 #quotationWorkspace .qc-links details[open]{flex:1 1 100%}
+html body.theme-v41 #quotationWorkspace .upload{padding:14px !important;margin-top:8px !important}
+
+/* rate table reads like a table; inputs only show a box on hover/focus */
+html body.theme-v41 #quotationWorkspace table.rates{border-radius:10px !important}
+html body.theme-v41 #quotationWorkspace table.rates th{padding:8px 10px !important;font-size:10.5px !important;text-align:left !important}
+html body.theme-v41 #quotationWorkspace table.rates td{padding:2px 4px !important;border-top:1px solid #f3f4f6 !important}
+html body.theme-v41 #quotationWorkspace table.rates tr:first-child td{border-top:0 !important}
+html body.theme-v41 #quotationWorkspace table.rates input:not([type=checkbox]):not([type=radio]):not([type=file]){height:34px !important;border-color:transparent !important;background:transparent !important;font-variant-numeric:tabular-nums}
+html body.theme-v41 #quotationWorkspace table.rates input:not([type=checkbox]):not([type=radio]):not([type=file]):hover{border-color:#e5e7eb !important;background:#fff !important}
+html body.theme-v41 #quotationWorkspace table.rates input:not([type=checkbox]):not([type=radio]):not([type=file]):focus{border-color:#111827 !important;background:#fff !important}
+html body.theme-v41 #quotationWorkspace table.rates td:last-child{width:36px;text-align:center}
+html body.theme-v41 #quotationWorkspace table.rates td:last-child button{padding:0 !important;width:28px;height:28px;border:0 !important;background:transparent !important;color:#9ca3af !important;font-size:15px !important}
+html body.theme-v41 #quotationWorkspace table.rates td:last-child button:hover{color:#b91c1c !important;background:#fef2f2 !important}
+html body.theme-v41 #quotationWorkspace table.rates + .btns{margin-top:6px !important}
+html body.theme-v41 #quotationWorkspace table.rates + .btns button{border:1px dashed #d1d5db !important;background:transparent !important;color:#6b7280 !important;padding:7px 12px !important;font-size:12px !important}
+html body.theme-v41 #quotationWorkspace table.rates + .btns button:hover{border-color:#111827 !important;color:#111827 !important}
+
+/* customer & trip */
+html body.theme-v41 #quotationWorkspace .qc-grid{display:grid;gap:10px 12px}
+html body.theme-v41 #quotationWorkspace .qc-grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body.theme-v41 #quotationWorkspace .qc-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.theme-v41 #quotationWorkspace .qc-pax{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+html body.theme-v41 #quotationWorkspace .qc-hide{display:none !important}
+html body.theme-v41 #quotationWorkspace #selectedRate{margin-top:10px !important;font-size:12px !important;padding:8px 12px !important;border-radius:8px !important;background:#f8fafc !important;border:1px solid #eef0f3 !important;color:#374151 !important}
+
+/* hotel options: compact rows */
+html body.theme-v41 #quotationWorkspace .hotel-options{gap:6px}
+html body.theme-v41 #quotationWorkspace .hotel-opt{padding:9px 12px !important;border-radius:9px !important;align-items:center}
+html body.theme-v41 #quotationWorkspace .hotel-opt .ho-hotels{font-size:11.5px}
+
+/* toggles as clean rows with a switch */
+html body.theme-v41 #quotationWorkspace .toggle{display:flex !important;align-items:center;gap:10px;padding:10px 12px !important;border-radius:10px !important;border:1px solid #eceef1 !important;background:#fff !important;min-height:0 !important}
+html body.theme-v41 #quotationWorkspace .toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;width:32px !important;height:18px !important;flex:0 0 32px;border-radius:999px;background:#d1d5db !important;position:relative;cursor:pointer;transition:background .15s;border:0 !important}
+html body.theme-v41 #quotationWorkspace .toggle input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+html body.theme-v41 #quotationWorkspace .toggle input[type=checkbox]:checked{background:#111827 !important}
+html body.theme-v41 #quotationWorkspace .toggle input[type=checkbox]:checked::after{transform:translateX(14px)}
+html body.theme-v41 #quotationWorkspace .toggle label{font-size:13px !important;color:#111827 !important;font-weight:500 !important;margin:0 !important;cursor:pointer}
+
+/* fee cards → single rows: text left, small button right */
+html body.theme-v41 #quotationWorkspace .fee-grid{grid-template-columns:1fr !important;gap:6px !important;margin-top:0 !important}
+html body.theme-v41 #quotationWorkspace .fee-card{display:grid !important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t b" "s b";gap:2px 12px;align-items:center;padding:10px 12px !important;border-radius:10px !important;border-color:#eceef1 !important}
+html body.theme-v41 #quotationWorkspace .fee-card-title{grid-area:t;margin:0 !important;font-size:13px !important}
+html body.theme-v41 #quotationWorkspace .fee-status{grid-area:s;min-height:0 !important;margin:0 !important;font-size:11.5px !important}
+html body.theme-v41 #quotationWorkspace .fee-card .waive-btn{grid-area:b;width:auto !important;padding:6px 10px !important;font-size:11.5px !important;white-space:nowrap}
+
+/* accordions: flat header rows */
+html body.theme-v41 #quotationWorkspace .optional-accordion:not(.section-accordion){border-radius:10px !important;border-color:#eceef1 !important}
+html body.theme-v41 #quotationWorkspace .optional-accordion:not(.section-accordion) > summary{padding:10px 12px !important;font-size:13px !important}
+html body.theme-v41 #quotationWorkspace .section-accordion > summary{cursor:pointer}
+
+/* sticky action bar at the bottom of the form column */
+html body.theme-v41 #quotationWorkspace .qc-actions{position:sticky;bottom:12px;z-index:15;display:flex !important;gap:8px;padding:10px !important;margin:4px 0 0 !important;background:rgba(255,255,255,.92) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #e7e8eb !important;border-radius:14px !important;box-shadow:0 10px 30px rgba(15,23,42,.10) !important}
+html body.theme-v41 #quotationWorkspace .qc-actions button{flex:1;height:40px;padding:0 12px !important}
+
+/* WhatsApp preview as a chat bubble */
+html body.theme-v41 #quotationWorkspace .wa-box{background:#f3f1ec !important;border:0 !important;border-radius:12px !important;padding:14px !important}
+html body.theme-v41 #quotationWorkspace #whatsappPreview{background:#fff !important;border-radius:4px 12px 12px 12px !important;padding:14px 16px !important;box-shadow:0 1px 1px rgba(0,0,0,.06) !important;font-size:13px !important;line-height:1.6 !important;color:#111b21 !important}
+html body.theme-v41 #quotationWorkspace .wa-actions button{height:38px}
+
+@media (max-width:1100px){
+  html body.theme-v41 #quotationWorkspace .qc-pax{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
+@media (max-width:620px){
+  html body.theme-v41 #quotationWorkspace .card{padding:18px 16px !important}
+  html body.theme-v41 #quotationWorkspace .qc-grid.c2,html body.theme-v41 #quotationWorkspace .qc-grid.c3{grid-template-columns:1fr 1fr}
+  html body.theme-v41 #quotationWorkspace .qc-pax{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  html body.theme-v41 #quotationWorkspace .fee-card{grid-template-columns:1fr;grid-template-areas:"t" "s" "b"}
+  html body.theme-v41 #quotationWorkspace .fee-card .waive-btn{justify-self:start;margin-top:6px}
+  html body.theme-v41 #quotationWorkspace .qc-actions{bottom:8px;flex-wrap:wrap;gap:6px;padding:8px !important}
+  html body.theme-v41 #quotationWorkspace .qc-actions button{flex:1 1 calc(50% - 3px);height:38px;font-size:12.5px !important;white-space:nowrap}
+  html body.theme-v41 #quotationWorkspace .qc-actions button.p{flex-basis:100%}
+}
+</style>
+<script>
+/* V85: regroup Quotation form markup (moves existing nodes only — IDs and listeners stay attached). */
+(function(){
+  function wrap(ids,cls){
+    const g=document.createElement('div');g.className='qc-grid '+cls;
+    ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement)g.appendChild(el.parentElement);});
+    return g;
+  }
+  function sec(text,first){const d=document.createElement('div');d.className='sec'+(first?' qc-first':'');d.textContent=text;return d;}
+  function init(){
+    const ws=document.getElementById('quotationWorkspace');if(!ws||ws.dataset.qc)return;ws.dataset.qc='1';
+    // Catalog card: the three optional extras become a single row of small links.
+    const card1=document.getElementById('catSearch')?.closest('.card');
+    if(card1){
+      const links=document.createElement('div');links.className='qc-links';
+      const extras=[card1.querySelector('details.cat-manual'),...[...card1.querySelectorAll(':scope > details')].filter(d=>!d.classList.contains('cat-manual'))].filter(Boolean);
+      extras.forEach(d=>links.appendChild(d));
+      card1.appendChild(links);
+    }
+    // Customer & Trip: split the 9-field grid into Customer and Trip groups.
+    const cust=document.getElementById('cust');
+    const bigGrid=cust&&cust.closest('.fields');
+    if(bigGrid){
+      const card2=bigGrid.closest('.card');
+      const g1=wrap(['preparedBy','cust','phone','email'],'c2');
+      const g2=wrap(['destination','duration','quoteDateDisplay','start','end'],'c3');
+      bigGrid.replaceWith(g1);
+      g1.before(sec('Customer',true));
+      g1.after(sec('Trip'),g2);
+      const longNote=g2.nextElementSibling;
+      if(longNote&&longNote.classList.contains('note')&&/Destination akan diisi/.test(longNote.textContent))longNote.classList.add('qc-hide');
+      const pax=document.getElementById('ap')?.closest('.fields3');if(pax)pax.classList.add('qc-pax');
+    }
+    // Action bar: lift out of the last card so it can stick to the bottom of the form column.
+    const bar=ws.querySelector('.action-bar');const left=ws.querySelector('.left');
+    if(bar&&left){bar.classList.add('qc-actions');left.appendChild(bar);}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body></html>
