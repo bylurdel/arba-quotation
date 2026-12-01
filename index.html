@@ -2005,43 +2005,109 @@ html body #seasonAccommodationWrap{display:none !important}
 </style>
 
 <style id="v85-kb">
-/* V85: Quotation / Product Knowledge Base tabs */
+/* V85: Quotation / Product Knowledge Base — corporate styling */
 .ptq-tabs{display:inline-flex;gap:2px;padding:3px;background:#eceef1;border-radius:10px;margin:0 0 18px}
 html body .ptq-tab{background:transparent !important;border:0 !important;color:#6b7280 !important;padding:8px 16px !important;border-radius:8px !important;font-size:13px !important;font-weight:600 !important;cursor:pointer}
 html body .ptq-tab.active{background:#fff !important;color:#111827 !important;box-shadow:0 1px 2px rgba(0,0,0,.08) !important}
 .kb-workspace{display:none}
 html body.kb-mode .kb-workspace{display:block}
 html body.kb-mode #quotationWorkspace{display:none !important}
-.kb-head{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:12px 14px}
-.kb-head label{display:block}
-.kb-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#6b7280;margin:12px 0 14px}
-.kb-meta a{color:#111827;font-weight:600;text-decoration:none;border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;white-space:nowrap}
-.kb-meta a:hover{background:#f9fafb}
-.kb-topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-html body .kb-topic{background:#fff !important;border:1px solid #d1d5db !important;color:#374151 !important;border-radius:999px !important;padding:6px 12px !important;font-size:12px !important;font-weight:600 !important;cursor:pointer}
-html body .kb-topic.active{background:#111827 !important;border-color:#111827 !important;color:#fff !important}
-.kb-body{font-size:13px;line-height:1.6;color:#1f2937;overflow-wrap:anywhere}
-.kb-body h2{font-size:17px;margin:4px 0 6px;font-weight:650}
-.kb-body h3{font-size:14px;margin:18px 0 8px;font-weight:650}
+
+.kb-shell{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+.kb-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 32px 22px;border-bottom:1px solid #eef0f2;background:linear-gradient(180deg,#fbfbfc 0%,#fff 100%)}
+.kb-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#C01D2E;margin-bottom:6px}
+.kb-hero h2{margin:0;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.02em;color:#0f172a}
+.kb-sub{margin-top:6px;font-size:13px;color:#6b7280}
+.kb-full{flex:0 0 auto;font-size:13px;font-weight:600;color:#0f172a;text-decoration:none;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;background:#fff}
+.kb-full:hover{border-color:#0f172a}
+
+.kb-controls{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:16px;padding:18px 32px;border-bottom:1px solid #eef0f2;background:#fafafb}
+.kb-field label{display:block;font-size:11px !important;font-weight:600 !important;letter-spacing:.06em;text-transform:uppercase;color:#6b7280 !important;margin-bottom:6px !important}
+.kb-search-box{position:relative}
+.kb-search-box svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:#9ca3af;pointer-events:none}
+html body.theme-v41 .kb-search-box input#kbSearch{padding-left:36px !important}
+
+.kb-layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:420px}
+.kb-nav{border-right:1px solid #eef0f2;padding:16px 0;position:sticky;top:0;align-self:start}
+html body .kb-topic{display:block;width:100%;text-align:left;background:transparent !important;border:0 !important;border-left:2px solid transparent !important;border-radius:0 !important;color:#4b5563 !important;padding:9px 20px 9px 30px !important;font-size:13px !important;font-weight:500 !important;cursor:pointer;line-height:1.35}
+html body .kb-topic:hover{color:#0f172a !important;background:#f9fafb !important}
+html body .kb-topic.active{color:#0f172a !important;font-weight:600 !important;border-left-color:#C01D2E !important;background:#fafafb !important}
+
+.kb-body{padding:26px 32px 32px;font-size:13.5px;line-height:1.65;color:#1f2937;overflow-wrap:anywhere;min-width:0}
+.kb-body h2{font-size:19px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em;color:#0f172a}
+.kb-body h3{font-size:12px;margin:26px 0 10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#374151;padding-bottom:8px;border-bottom:1px solid #eef0f2}
+.kb-body h4{font-size:13px;margin:16px 0 6px;font-weight:600;color:#0f172a}
 .kb-body p{margin:6px 0}
-.kb-body .ssub{color:#6b7280}
-.kb-body .kb-tablewrap{overflow-x:auto;margin:8px 0 12px;border:1px solid #e5e7eb;border-radius:8px}
-.kb-body table{border-collapse:collapse;width:100%;min-width:420px;font-size:12.5px}
-.kb-body th{background:#f9fafb;color:#6b7280;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid #e5e7eb}
-.kb-body td{padding:8px 10px;border-top:1px solid #f1f2f4;vertical-align:top}
+.kb-body .ssub{color:#6b7280;margin-bottom:6px}
+.kb-body small{color:#6b7280}
+.kb-body .kb-tablewrap{overflow-x:auto;margin:10px 0 14px;border:1px solid #e5e7eb;border-radius:10px}
+.kb-body table{border-collapse:collapse;width:100%;min-width:460px;font-size:13px}
+.kb-body th{background:#f8f9fa;color:#6b7280;text-align:left;font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;padding:10px 14px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+.kb-body td{padding:11px 14px;border-top:1px solid #f0f1f3;vertical-align:top;color:#1f2937}
 .kb-body tr:first-child td{border-top:0}
-.kb-body img{max-width:100%;height:auto;border-radius:8px}
-.kb-body details{border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;margin:8px 0}
-.kb-body summary{cursor:pointer;font-weight:600}
-.kb-body a{color:#b91c1c}
-.kb-body mark{background:#fef08a;color:inherit;padding:0 1px;border-radius:2px}
-.kb-body .kb-md h4{font-size:13px;margin:14px 0 4px}
-.kb-body .kb-md ul{margin:4px 0 8px;padding-left:18px}
-.kb-hit{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:0 0 10px}
-.kb-hit-src{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.kb-hit .kb-tablewrap{margin:0}
-.kb-loading{color:#6b7280;padding:14px 0}
-@media (max-width:700px){.kb-head{grid-template-columns:1fr}.ptq-tabs{display:flex}.ptq-tab{flex:1}}
+.kb-body tbody tr:hover td{background:#fcfcfd}
+.kb-body td:first-child{font-weight:500;color:#0f172a}
+.kb-body .kb-price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kb-body td.kb-price{font-weight:600;color:#0f172a}
+.kb-body img{max-width:100%;height:auto;border-radius:10px}
+.kb-body details{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+.kb-body summary{cursor:pointer;font-weight:600;color:#0f172a}
+.kb-body a{color:#C01D2E;text-decoration:none;font-weight:500}
+.kb-body a:hover{text-decoration:underline}
+.kb-body mark{background:#fef3c7;color:inherit;padding:0 2px;border-radius:3px}
+.kb-body .kb-md ul{margin:4px 0 10px;padding-left:18px}
+.kb-body .kb-md li{margin:2px 0}
+.kb-empty{color:#6b7280;padding:40px 0;text-align:center}
+.kb-loading{color:#6b7280;padding:40px 0;text-align:center}
+.kb-hit{margin:0 0 22px}
+.kb-hit-src{font-size:11px;font-weight:600;color:#C01D2E;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.kb-hit h3{margin-top:10px}
+
+/* add-to-quotation buttons inside KB price cells */
+html body .kb-add{display:inline-flex;align-items:center;gap:3px;margin:0 0 0 8px !important;padding:2px 8px !important;font-size:11px !important;font-weight:600 !important;border-radius:999px !important;border:1px solid #d1d5db !important;background:#fff !important;color:#0f172a !important;cursor:pointer;vertical-align:1px;line-height:1.5;box-shadow:none !important}
+html body .kb-add:hover{border-color:#0f172a !important;background:#0f172a !important;color:#fff !important}
+html body .kb-add.minus{color:#b91c1c !important;border-color:#fecaca !important}
+html body .kb-add.minus:hover{background:#b91c1c !important;border-color:#b91c1c !important;color:#fff !important}
+html body .kb-add.added{background:#f0fdf4 !important;border-color:#86efac !important;color:#15803d !important}
+.kb-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.25);transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
+.kb-toast.show{opacity:1;transform:translate(-50%,0)}
+.kb-toast a{color:#fca5a5;font-weight:600;margin-left:8px;cursor:pointer;text-decoration:underline}
+
+/* KB add-ons inside the quotation form */
+.kba-list{display:flex;flex-direction:column;gap:8px}
+.kba-row{display:grid;grid-template-columns:minmax(0,1fr) 96px auto 64px 96px 28px;gap:8px;align-items:center;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+.kba-name{font-size:13px;font-weight:500;color:#0f172a;line-height:1.35}
+.kba-name small{display:block;color:#6b7280;font-weight:400;font-size:11px}
+.kba-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#b91c1c;background:#fef2f2;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.kba-unit{font-size:12px;color:#6b7280;white-space:nowrap}
+.kba-total{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:#0f172a}
+.kba-total.neg{color:#b91c1c}
+html body .kba-row input{padding:7px 8px !important;font-size:13px !important}
+html body .kba-del{padding:0 !important;width:28px;height:28px;border-radius:6px !important;border:1px solid transparent !important;background:transparent !important;color:#9ca3af !important;font-size:16px !important;line-height:1}
+html body .kba-del:hover{border-color:#e5e7eb !important;color:#b91c1c !important}
+.kba-empty{font-size:12px;color:#6b7280}
+.kba-empty a{color:#0f172a;font-weight:600;cursor:pointer;text-decoration:underline}
+
+@media (max-width:900px){
+  .kb-hero{padding:22px 18px 18px;flex-direction:column;align-items:flex-start}
+  .kb-hero h2{font-size:22px}
+  .kb-controls{grid-template-columns:1fr;padding:14px 18px}
+  .kb-layout{grid-template-columns:1fr}
+  .kb-nav{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #eef0f2;padding:0 10px;background:#fff;scrollbar-width:none}
+  .kb-nav::-webkit-scrollbar{display:none}
+  html body .kb-topic{width:auto;flex:0 0 auto;white-space:nowrap;padding:12px 10px !important;border-left:0 !important;border-bottom:2px solid transparent !important}
+  html body .kb-topic.active{border-bottom-color:#C01D2E !important;background:transparent !important}
+  .kb-body{padding:18px}
+  .ptq-tabs{display:flex}
+  html body .ptq-tab{flex:1}
+  .kba-row{grid-template-columns:90px auto 64px minmax(0,1fr) 28px}
+  .kba-row .kba-name{grid-column:1/5;grid-row:1}
+  .kba-row .kba-del{grid-column:5;grid-row:1}
+  .kba-row .kba-price{grid-column:1;grid-row:2}
+  .kba-row .kba-unit{grid-column:2;grid-row:2}
+  .kba-row .kba-qty{grid-column:3;grid-row:2}
+  .kba-row .kba-total{grid-column:4/6;grid-row:2}
+}
 </style>
 
 <style id="v85-catalog-picker">
@@ -2121,6 +2187,9 @@ html body .kb-topic.active{background:#111827 !important;border-color:#111827 !i
   <div id="hotelOptions" class="hotel-options"><div class="note">Pilih catalog untuk lihat pilihan hotel.</div></div>
   <div id="hotelStatus" class="note"></div>
 </div>
+
+<div class="sec">Add-on dari Product KB</div>
+<div id="kbAddonList"></div>
 
 <details class="optional-accordion">
   <summary>
@@ -2264,21 +2333,34 @@ html body .kb-topic.active{background:#111827 !important;border-color:#111827 !i
 </div>
 
 <section id="kbWorkspace" class="kb-workspace" aria-label="Product Knowledge Base">
-  <div class="card kb-card">
-    <div class="kb-head">
-      <div class="kb-dest-wrap">
+  <div class="kb-shell">
+    <header class="kb-hero">
+      <div class="kb-hero-text">
+        <div class="kb-eyebrow">Product Knowledge Base</div>
+        <h2 id="kbTitle">Pilih destinasi</h2>
+        <div id="kbMeta" class="kb-sub">Rujukan add-on, harga tambah/tolak, surcharge, transport dan hotel.</div>
+      </div>
+      <a id="kbFull" class="kb-full" href="https://prod-at22.github.io/pt-kb-house/" target="_blank" rel="noopener">Buka KB penuh <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="kb-controls">
+      <div class="kb-field">
         <label for="kbDest">Destinasi</label>
         <select id="kbDest"><option value="">Memuatkan senarai…</option></select>
       </div>
-      <div class="kb-search-wrap">
+      <div class="kb-field kb-field-search">
         <label for="kbSearch">Cari dalam KB</label>
-        <input id="kbSearch" type="search" placeholder="contoh: tour guide, hiace, tolak, villa, nyepi" autocomplete="off">
+        <div class="kb-search-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="kbSearch" type="search" placeholder="Tour guide, Hiace, tolak, villa, Nyepi…" autocomplete="off">
+        </div>
       </div>
     </div>
-    <div class="kb-meta"><span id="kbMeta">Pilih destinasi.</span><a id="kbFull" href="https://prod-at22.github.io/pt-kb-house/" target="_blank" rel="noopener">Buka KB penuh ↗</a></div>
-    <div id="kbTopics" class="kb-topics" role="tablist"></div>
-    <div id="kbBody" class="kb-body"><div class="note">Pilih destinasi untuk lihat add-on, harga tambah/tolak, surcharge, transport dan hotel.</div></div>
+    <div class="kb-layout">
+      <nav id="kbTopics" class="kb-nav" aria-label="Topik"></nav>
+      <div id="kbBody" class="kb-body"><div class="kb-empty">Pilih destinasi untuk mula.</div></div>
+    </div>
   </div>
+  <div id="kbToast" class="kb-toast" role="status" aria-live="polite"></div>
 </section>
 
 <div id="customizeWorkspace" class="workspace-panel">
@@ -7560,6 +7642,14 @@ function computeCustomTotals(){
    }
  }
 
+ // V85: add-ons picked from the Product Knowledge Base tab (Tolak = negative).
+ (window.__kbAddons||[]).forEach(a=>{
+   const price=Number(a.price)||0,qty=Number(a.qty)||0,t=(a.deduct?-1:1)*price*qty;
+   if(!t)return;
+   perBooking+=t;
+   items.push({label:a.label,basis:'booking',rate:price,qty,unit:a.unit,total:t,kbAddon:true,deduct:!!a.deduct});
+ });
+
  let total=perPax*paid+perBooking+adultPerPax*n('ap')+childPerPax*(n('wp')+n('cp'));
  return{items,perPax,perBooking,adultPerPax,childPerPax,total};
 }
@@ -7813,6 +7903,7 @@ function updatePrintQuote(){
   addCharge('Additional Charge / Pax',paid,xp);
   custom.items.forEach(it=>{
     if(it.hotelUpgrade){addCharge(it.label,it.payers,it.rate*it.qty);return;}
+    if(it.kbAddon){addCharge((it.deduct?'Tolak: ':'')+it.label,it.qty,(it.deduct?-1:1)*it.rate);return;}
     if(it.basis==='pax')addCharge(`Custom: ${it.label}`,paid,it.perPax);
     else if(it.basis==='category'){
       if(ap&&it.adultRate)addCharge(`Custom: ${it.label} - Adult`,ap,it.adultRate*it.qty);
@@ -8257,6 +8348,7 @@ function buildWhatsAppSummary(){
 
   // Customization items
   custom.items.forEach(it=>{
+    if(it.kbAddon){addonLines.push(`🔹 ${it.deduct?'Tolak: ':''}${it.label}: ${waMoney(it.rate)}/${it.unit||'unit'} × ${it.qty} = ${it.total<0?'-':''}${waMoney(Math.abs(it.total))}`);return;}
     if(/^Hotel Upgrade/.test(it.label)&&window.hotelUpgradeWaLine){const hl=window.hotelUpgradeWaLine(it,paid,waMoney);if(hl){addonLines.push(hl);return;}}
     if(it.basis==='pax'){
       addonLines.push(`🔹 ${it.label}: ${waMoney(it.rate)}/pax × ${it.qty} = ${waMoney(it.perPax)}/pax`);
@@ -8303,9 +8395,9 @@ function buildWhatsAppSummary(){
   }
   if(addonLines.length){
     // Add-on total = everything in the before-discount total that is not package or flight.
-    const addonTotal=Math.max(totalBeforeDiscount-packageTotal-flightTotal,0);
+    const addonTotal=Math.round((totalBeforeDiscount-packageTotal-flightTotal)*100)/100;
     x.push('',`*Add-on:*`,...addonLines);
-    if(addonTotal)x.push('',`*Add-on Total: ${waMoney(addonTotal)}*`);
+    if(addonTotal)x.push('',`*Add-on Total: ${addonTotal<0?'-':''}${waMoney(Math.abs(addonTotal))}*`);
   }
 
   x.push('',`*Total Before Discount: ${waMoney(totalBeforeDiscount)}*`);
@@ -8936,12 +9028,14 @@ addRate();calc();
 })();
 </script>
 <script>
-/* V85: Product Knowledge Base tab — reads ARBA PT KB House pages (embedded kbdata JSON) */
+/* V85: Product Knowledge Base tab — reads ARBA PT KB House pages (embedded kbdata JSON).
+   Price cells get "+ Tambah" / "− Tolak" buttons that add a line to the quotation. */
 (function(){
   const KB='https://prod-at22.github.io/pt-kb-house/';
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  // Topics shown in the tab. Each lists the block keys used by the new and old KB page formats.
+  const rmFmt=v=>(v<0?'-':'')+'RM'+Math.abs(Math.round(v*100)/100).toLocaleString('en-MY',{maximumFractionDigits:2});
+  const clean=x=>String(x||'').replace(/\s+/g,' ').trim();
   const TOPICS=[
     {id:'custom',   label:'Add-On & Tambah/Tolak', keys:['custom','CUSTOM_HTML']},
     {id:'surcharge',label:'Surcharge',             keys:['surcharge','SURCHARGE_HTML']},
@@ -8951,11 +9045,13 @@ addRate();calc();
     {id:'compare',  label:'Perbezaan Pakej',       keys:['compare','COMPARE_HTML']},
     {id:'flight',   label:'Flight',                keys:['flight','FLIGHT_HTML','FLIGHT_RECO_HTML']},
     {id:'freegift', label:'Free Gift',             keys:['freegift','FREEGIFT_HTML']},
-    {id:'notes',    label:'Nota Penting / FAQ',    keys:['__snapshot']}
+    {id:'notes',    label:'Nota Penting & FAQ',    keys:['__snapshot']}
   ];
-  const ALIAS={korea:['seoul','jeju','udo','korea'],jepun:['tokyo','osaka','hokkaido','sapporo','jepun','japan'],turki:['istanbul','bursa','cappadocia','turki','turkey'],'new-zealand':['new zealand','nz'],dalat:['dalat','muine','hcm-dalat'],danang:['danang','hoi an'],'kk-kundasang':['kundasang','kota kinabalu','sabah'],'ho-chi-minh':['ho chi minh'],jogja:['jogja','jogjakarta','yogyakarta'],'surabaya-bromo-malang':['surabaya','bromo','malang'],'medan-lake-toba':['medan','toba'],'padang-bukittinggi':['padang','bukittinggi']};
+  const ALIAS={korea:['seoul','jeju','udo','korea'],jepun:['tokyo','osaka','hokkaido','sapporo','jepun','japan'],turki:['istanbul','bursa','cappadocia','turki','turkey'],'new-zealand':['new zealand','nz-'],dalat:['dalat','muine'],danang:['danang','hoi an'],'kk-kundasang':['kundasang','kota kinabalu','sabah'],'ho-chi-minh':['ho chi minh'],jogja:['jogja','jogjakarta','yogyakarta'],'surabaya-bromo-malang':['surabaya','bromo','malang'],'medan-lake-toba':['medan','toba'],'padang-bukittinggi':['padang','bukittinggi']};
   let dests=[],cache={},current=null,topic='custom',loadSeq=0;
+  window.__kbAddons=window.__kbAddons||[];
 
+  /* ---------- KB data ---------- */
   async function loadIndex(){
     const sel=$('kbDest');
     try{
@@ -8965,15 +9061,15 @@ addRate();calc();
         const tier=a.querySelector('.tier');const name=(a.querySelector('.dest')?.childNodes[0]?.textContent||a.textContent).trim();
         return {slug:a.getAttribute('href').replace(/\/$/,''),name,country:tier?tier.textContent.trim():'',upd:(a.querySelector('.upd')?.textContent||'').replace('updated','').trim(),search:(a.dataset.search||'').toLowerCase()};
       });
-      sel.innerHTML='<option value="">— Pilih destinasi —</option>'+dests.map(d=>`<option value="${esc(d.slug)}">${esc(d.name)}${d.country&&d.country!==d.name?' · '+esc(d.country):''}</option>`).join('');
+      sel.innerHTML='<option value="">Pilih destinasi</option>'+dests.map(d=>`<option value="${esc(d.slug)}">${esc(d.name)}${d.country&&d.country!==d.name?' — '+esc(d.country):''}</option>`).join('');
+      if(document.body.classList.contains('kb-mode'))autoSelect();
     }catch(err){
       console.error('KB INDEX ERROR:',err);
       sel.innerHTML='<option value="">Gagal load senarai KB</option>';
-      $('kbMeta').textContent='Tak dapat load KB (semak internet).';
+      $('kbMeta').textContent='Tak dapat load KB. Semak sambungan internet.';
     }
   }
 
-  // Pick the KB destination that matches the package chosen in the Quotation tab.
   function guessDest(){
     const src=[($('destination')||{}).value,($('pkg')||{}).value,window.__catHref||''].join(' ').toLowerCase();
     if(!src.trim()||!dests.length)return null;
@@ -8986,6 +9082,7 @@ addRate();calc();
     }
     return best;
   }
+  function autoSelect(){const g=guessDest();if(g&&g!==current){$('kbDest').value=g;loadDest(g);}}
 
   function sanitize(html){
     const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');
@@ -8993,7 +9090,7 @@ addRate();calc();
     doc.querySelectorAll('*').forEach(el=>{
       [...el.attributes].forEach(a=>{
         const n=a.name.toLowerCase();
-        if(n.startsWith('on')||n==='style'||n==='id')el.removeAttribute(a.name);
+        if(n.startsWith('on')||n==='style'||n==='id'||n==='class'&&!/ssub/.test(a.value))el.removeAttribute(a.name);
         if((n==='href'||n==='src')&&/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name);
       });
       if(el.tagName==='A'){el.setAttribute('target','_blank');el.setAttribute('rel','noopener');}
@@ -9022,12 +9119,13 @@ addRate();calc();
   async function loadDest(slug){
     const seq=++loadSeq;
     current=slug||null;
-    const body=$('kbBody'),meta=$('kbMeta'),full=$('kbFull');
-    full.href=KB+(slug?slug+'/':'');
-    if(!slug){$('kbTopics').innerHTML='';body.innerHTML='<div class="note">Pilih destinasi untuk lihat add-on, harga tambah/tolak, surcharge, transport dan hotel.</div>';meta.textContent='Pilih destinasi.';return;}
+    const body=$('kbBody'),meta=$('kbMeta'),title=$('kbTitle');
+    $('kbFull').href=KB+(slug?slug+'/':'');
+    if(!slug){$('kbTopics').innerHTML='';title.textContent='Pilih destinasi';meta.textContent='Rujukan add-on, harga tambah/tolak, surcharge, transport dan hotel.';body.innerHTML='<div class="kb-empty">Pilih destinasi untuk mula.</div>';return;}
     const d=dests.find(x=>x.slug===slug);
-    meta.textContent=`Memuatkan KB ${d?d.name:slug}…`;
-    body.innerHTML='<div class="kb-loading">Memuatkan…</div>';
+    title.textContent=d?d.name:slug;
+    meta.textContent='Memuatkan…';
+    body.innerHTML='<div class="kb-loading">Memuatkan knowledge base…</div>';
     try{
       if(!cache[slug]){
         const r=await fetch(KB+slug+'/',{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
@@ -9041,40 +9139,41 @@ addRate();calc();
           const html=t.keys.map(k=>blocks[k]).filter(v=>typeof v==='string'&&v.trim()).join('');
           if(html)sections[t.id]=sanitize(html);
         }
-        cache[slug]={sections,status:data.meta?.statusText||(d&&d.upd?'Updated '+d.upd:'')};
+        const status=clean(data.meta?.statusText||'').replace(/^last updated:?\s*/i,'');
+        cache[slug]={sections,status:status||(d&&d.upd?d.upd:'')};
       }
       if(seq!==loadSeq)return;
       const c=cache[slug];
-      meta.textContent=`${d?d.name:slug}${c.status?' · '+c.status:''}`;
+      meta.textContent=[d&&d.country&&d.country!==d.name?d.country:'',c.status?'Kemas kini '+c.status:''].filter(Boolean).join(' · ');
       if(!c.sections[topic])topic=TOPICS.find(t=>c.sections[t.id])?.id||'custom';
       renderTopics();render();
     }catch(err){
       if(seq!==loadSeq)return;
       console.error('KB PAGE ERROR:',err);
       meta.textContent='Gagal load KB destinasi ini.';
-      body.innerHTML=`<div class="note">Tak dapat baca KB ni dalam generator. <a href="${esc(KB+slug+'/')}" target="_blank" rel="noopener">Buka KB penuh</a>.</div>`;
+      body.innerHTML=`<div class="kb-empty">Tak dapat baca KB ni dalam generator. <a href="${esc(KB+slug+'/')}" target="_blank" rel="noopener">Buka KB penuh</a></div>`;
       $('kbTopics').innerHTML='';
     }
   }
 
   function renderTopics(){
     const c=cache[current]; if(!c)return;
-    $('kbTopics').innerHTML=TOPICS.filter(t=>c.sections[t.id]).map(t=>`<button type="button" class="kb-topic${t.id===topic&&!$('kbSearch').value.trim()?' active':''}" data-topic="${t.id}">${esc(t.label)}</button>`).join('');
+    const searching=!!$('kbSearch').value.trim();
+    $('kbTopics').innerHTML=TOPICS.filter(t=>c.sections[t.id]).map(t=>`<button type="button" class="kb-topic${t.id===topic&&!searching?' active':''}" data-topic="${t.id}">${esc(t.label)}</button>`).join('');
   }
 
   function highlight(root,q){
     if(!q)return;
     const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
-    while(walker.nextNode())if(re.test(walker.currentNode.nodeValue))nodes.push(walker.currentNode);
+    while(walker.nextNode()){const n=walker.currentNode;if(n.parentElement&&n.parentElement.closest('.kb-add'))continue;re.lastIndex=0;if(re.test(n.nodeValue))nodes.push(n);}
     nodes.forEach(n=>{const span=document.createElement('span');span.innerHTML=esc(n.nodeValue).replace(re,'<mark>$1</mark>');n.replaceWith(...span.childNodes);});
   }
 
   function render(){
     const c=cache[current],body=$('kbBody'); if(!c)return;
     const q=$('kbSearch').value.trim();
-    if(!q){body.innerHTML=c.sections[topic]||'<div class="note">Tiada maklumat untuk topik ini.</div>';return;}
-    // Search: show matching table rows (with their header) and paragraphs across every topic.
+    if(!q){body.innerHTML=c.sections[topic]||'<div class="kb-empty">Tiada maklumat untuk topik ini.</div>';decorate(body);return;}
     const ql=q.toLowerCase();let out='';
     for(const t of TOPICS){
       const html=c.sections[t.id]; if(!html)continue;
@@ -9083,7 +9182,6 @@ addRate();calc();
       tmp.querySelectorAll('table').forEach(tb=>{
         const allRows=[...tb.querySelectorAll('tr')].filter(tr=>!tr.querySelector('th'));
         const headHit=[...tb.querySelectorAll('th')].some(th=>th.textContent.toLowerCase().includes(ql));
-        // A match in the column header (e.g. "Harga Tolak") means the whole table is relevant.
         const rows=headHit?allRows:allRows.filter(tr=>tr.textContent.toLowerCase().includes(ql));
         if(!rows.length)return;
         const head=tb.querySelector('thead')?.outerHTML||([...tb.querySelectorAll('tr')].find(tr=>tr.querySelector('th'))?.outerHTML||'');
@@ -9092,38 +9190,146 @@ addRate();calc();
         if(prev)title=prev.textContent.trim();
         hits.push(`${title?`<h3>${esc(title)}</h3>`:''}<div class="kb-tablewrap"><table>${head}<tbody>${[...new Set(rows)].map(r=>r.outerHTML).join('')}</tbody></table></div>`);
       });
-      tmp.querySelectorAll('p,li,summary,h3,h4').forEach(el=>{if(!el.closest('table')&&el.textContent.toLowerCase().includes(ql))hits.push(`<p>${esc(el.textContent.trim())}</p>`);});
+      tmp.querySelectorAll('p,li,summary,h4').forEach(el=>{if(!el.closest('table')&&el.textContent.toLowerCase().includes(ql))hits.push(`<p>${esc(el.textContent.trim())}</p>`);});
       if(hits.length)out+=`<div class="kb-hit"><div class="kb-hit-src">${esc(t.label)}</div>${[...new Set(hits)].slice(0,30).join('')}</div>`;
     }
-    body.innerHTML=out||`<div class="note">Tiada hasil untuk "${esc(q)}" dalam KB ${esc(current)}.</div>`;
+    body.innerHTML=out||`<div class="kb-empty">Tiada hasil untuk “${esc(q)}”.</div>`;
+    decorate(body);
     highlight(body,q);
   }
+
+  /* ---------- price cells → add-to-quotation buttons ---------- */
+  const PRICE_RE=/RM\s*([\d,]+(?:\.\d+)?)/i;
+  function unitOf(text){
+    const t=text.replace(PRICE_RE,'').toLowerCase();
+    const m=t.match(/\/\s*([a-z]+)/)||t.match(/\bper\s+([a-z]+)/);
+    let u=m?m[1]:'';
+    // Map to a known unit; KB text sometimes runs words together ("paxdengan").
+    const MAP=[['pax','pax'],['person','pax'],['orang','pax'],['couple','couple'],['transport','transport'],['vehicle','transport'],['kenderaan','transport'],['car','transport'],['van','transport'],['day','day'],['hari','day'],['night','night'],['malam','night'],['trip','trip'],['booking','booking'],['room','room'],['bilik','room'],['pcs','pcs'],['pair','pair'],['family','family'],['way','way'],['hour','hour'],['jam','hour'],['group','group']];
+    const hit=MAP.find(([k])=>u.startsWith(k));
+    return hit?hit[1]:'unit';
+  }
+  function tableTitle(tb){
+    let p=tb.closest('.kb-tablewrap')||tb,prev=p.previousElementSibling;
+    while(prev&&!/^H[2-4]$/.test(prev.tagName))prev=prev.previousElementSibling;
+    return prev?clean(prev.textContent):'';
+  }
+  function decorate(root){
+    root.querySelectorAll('table').forEach(tb=>{
+      const headRow=[...tb.querySelectorAll('tr')].find(tr=>tr.querySelector('th'));
+      const heads=headRow?[...headRow.children].map(c=>clean(c.textContent).toLowerCase()):[];
+      const width=heads.length;
+      const carry=[];const priceCols=new Set();const title=tableTitle(tb);
+      [...tb.querySelectorAll('tr')].forEach(tr=>{
+        if(tr.querySelector('th'))return;
+        const cells=[...tr.children];
+        const offset=width&&cells.length<width?width-cells.length:0;   // rowspan cells missing on the left
+        const abs=[];for(let i=0;i<offset;i++)abs.push(carry[i]||'');
+        cells.forEach(c=>abs.push(clean(c.textContent)));
+        abs.forEach((v,i)=>{if(i>=offset)carry[i]=v;});
+        const firstPrice=abs.findIndex(v=>PRICE_RE.test(v));
+        if(firstPrice<0)return;
+        const label=abs.slice(0,firstPrice).filter(v=>v&&!PRICE_RE.test(v)&&v!=='-'&&v!=='–').join(' · ').slice(0,90)||title||'Add-on';
+        cells.forEach((cell,ci)=>{
+          const col=ci+offset,txt=clean(cell.textContent);
+          const m=txt.match(PRICE_RE); if(!m)return;
+          priceCols.add(col);cell.classList.add('kb-price');
+          const deduct=/tolak|deduct|minus/.test(heads[col]||'');
+          const btn=document.createElement('button');
+          btn.type='button';btn.className='kb-add'+(deduct?' minus':'');
+          btn.textContent=deduct?'− Tolak':'+ Tambah';
+          btn.dataset.label=label;btn.dataset.price=String(parseFloat(m[1].replace(/,/g,''))||0);
+          let unit=unitOf(txt);if(unit==='unit')unit=unitOf(abs.filter(v=>!PRICE_RE.test(v)).join(' '));
+          btn.dataset.unit=unit;btn.dataset.deduct=deduct?'1':'';btn.dataset.section=title;
+          const already=(window.__kbAddons||[]).some(a=>a.label===label&&a.price==btn.dataset.price&&!!a.deduct===deduct&&a.dest===current);
+          if(already){btn.classList.add('added');btn.textContent='✓ Ditambah';}
+          cell.appendChild(btn);
+        });
+      });
+      if(headRow)[...headRow.children].forEach((th,i)=>{if(priceCols.has(i))th.classList.add('kb-price');});
+    });
+  }
+
+  function defaultQty(unit){
+    const paid=['ap','wp','cp'].reduce((s,id)=>s+(Number(($(id)||{}).value)||0),0);
+    if(unit==='pax')return paid||1;
+    if(unit==='couple')return (typeof C!=='undefined'&&C.isHoneymoonPackage)?(Number($('ap').value)||1):Math.max(1,Math.floor((Number($('ap').value)||2)/2));
+    if(unit==='night'){const d=($('duration')||{}).value||'';const m=d.match(/(\d+)\s*N/i);return m?+m[1]:1;}
+    return 1;
+  }
+
+  let toastTimer;
+  function toast(html){
+    const t=$('kbToast');t.innerHTML=html;t.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+  }
+
+  function addFromButton(btn){
+    const a={id:Date.now()+Math.random(),label:btn.dataset.label,price:Number(btn.dataset.price)||0,unit:btn.dataset.unit||'unit',deduct:!!btn.dataset.deduct,dest:current,section:btn.dataset.section||''};
+    a.qty=defaultQty(a.unit);
+    window.__kbAddons.push(a);
+    btn.classList.add('added');btn.textContent='✓ Ditambah';
+    renderAddons();if(typeof calc==='function')calc();
+    toast(`${a.deduct?'Tolak':'Tambah'}: ${esc(a.label)} masuk quotation<a data-view-quote>Lihat</a>`);
+  }
+
+  /* ---------- add-on list inside the quotation form ---------- */
+  function renderAddons(){
+    const box=$('kbAddonList'); if(!box)return;
+    const list=window.__kbAddons||[];
+    if(!list.length){box.innerHTML='<div class="kba-empty">Tiada add-on lagi. Tekan <b>+ Tambah</b> atau <b>− Tolak</b> dalam <a data-view-kb>Product Knowledge Base</a>.</div>';return;}
+    box.innerHTML='<div class="kba-list">'+list.map(a=>{
+      const total=(a.deduct?-1:1)*a.price*a.qty;
+      return `<div class="kba-row" data-id="${a.id}">
+        <div class="kba-name">${a.deduct?'<span class="kba-tag">Tolak</span>':''}${esc(a.label)}${a.section?`<small>${esc(a.section)}</small>`:''}</div>
+        <input class="kba-price" type="number" min="0" step="any" value="${a.price}" aria-label="Harga">
+        <span class="kba-unit">/${esc(a.unit)} ×</span>
+        <input class="kba-qty" type="number" min="0" step="1" value="${a.qty}" aria-label="Kuantiti">
+        <div class="kba-total${total<0?' neg':''}">${rmFmt(total)}</div>
+        <button type="button" class="kba-del" title="Buang" aria-label="Buang">×</button>
+      </div>`;}).join('')+'</div>';
+  }
+  function findAddon(el){const row=el.closest('.kba-row');return row?(window.__kbAddons||[]).find(a=>String(a.id)===row.dataset.id):null;}
 
   function setView(v){
     document.body.classList.toggle('kb-mode',v==='kb');
     document.querySelectorAll('.ptq-tab').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
     if(v==='kb'){
-      const g=guessDest();
-      if(g&&g!==current){$('kbDest').value=g;loadDest(g);}
+      const before=current;autoSelect();
+      // Refresh ✓ Ditambah states after add-ons were edited in the quotation form.
+      if(current&&current===before&&cache[current]){renderTopics();render();}
     }
-    try{localStorage.setItem('ptq_view',v);}catch(e){}
     window.scrollTo(0,0);
   }
 
   document.addEventListener('click',e=>{
     const tab=e.target.closest('.ptq-tab'); if(tab){setView(tab.dataset.view);return;}
-    const tp=e.target.closest('.kb-topic'); if(tp){topic=tp.dataset.topic;$('kbSearch').value='';renderTopics();render();}
+    if(e.target.closest('[data-view-quote]')){setView('quote');const s=$('kbAddonList');if(s)setTimeout(()=>s.scrollIntoView({block:'center'}),50);return;}
+    if(e.target.closest('[data-view-kb]')){setView('kb');return;}
+    const add=e.target.closest('.kb-add'); if(add){if(!add.classList.contains('added'))addFromButton(add);return;}
+    const del=e.target.closest('.kba-del'); if(del){const a=findAddon(del);window.__kbAddons=(window.__kbAddons||[]).filter(x=>x!==a);renderAddons();if(typeof calc==='function')calc();return;}
+    const tp=e.target.closest('.kb-topic'); if(tp){topic=tp.dataset.topic;$('kbSearch').value='';renderTopics();render();$('kbBody').scrollIntoView({block:'nearest'});}
   });
-  document.addEventListener('DOMContentLoaded',()=>{
+  document.addEventListener('input',e=>{
+    if(!e.target.closest('.kba-row'))return;
+    const a=findAddon(e.target); if(!a)return;
+    if(e.target.classList.contains('kba-price'))a.price=Number(e.target.value)||0;
+    if(e.target.classList.contains('kba-qty'))a.qty=Number(e.target.value)||0;
+    const t=(a.deduct?-1:1)*a.price*a.qty,cell=e.target.closest('.kba-row').querySelector('.kba-total');
+    cell.textContent=rmFmt(t);cell.classList.toggle('neg',t<0);
+    if(typeof calc==='function')calc();
+  });
+
+  function init(){
     $('kbDest').addEventListener('change',e=>loadDest(e.target.value));
     let t;$('kbSearch').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{renderTopics();render();},150);});
+    renderAddons();
     loadIndex();
-  });
-  if(document.readyState!=='loading'){
-    $('kbDest').addEventListener('change',e=>loadDest(e.target.value));
-    let t;$('kbSearch').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{renderTopics();render();},150);});
-    loadIndex();
+    // Reset clears KB add-ons too.
+    const hookReset=()=>{if(window.__kbResetHooked||typeof window.resetForm!=='function')return;window.__kbResetHooked=true;const o=window.resetForm;window.resetForm=function(){window.__kbAddons=[];renderAddons();return o.apply(this,arguments);};};
+    window.addEventListener('load',()=>setTimeout(hookReset,0));
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body></html>
