@@ -2013,7 +2013,9 @@ html body .ptq-tab.active{background:#fff !important;color:#111827 !important;bo
 html body.kb-mode .kb-workspace{display:block}
 html body.kb-mode #quotationWorkspace{display:none !important}
 
-.kb-shell{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+.kb-shell{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:visible}
+.kb-hero{border-radius:14px 14px 0 0}
+.kb-controls{position:relative;z-index:20}
 .kb-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 32px 22px;border-bottom:1px solid #eef0f2;background:linear-gradient(180deg,#fbfbfc 0%,#fff 100%)}
 .kb-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#C01D2E;margin-bottom:6px}
 .kb-hero h2{margin:0;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.02em;color:#0f172a}
@@ -2033,7 +2035,12 @@ html body .kb-topic{display:block;width:100%;text-align:left;background:transpar
 html body .kb-topic:hover{color:#0f172a !important;background:#f9fafb !important}
 html body .kb-topic.active{color:#0f172a !important;font-weight:600 !important;border-left-color:#C01D2E !important;background:#fafafb !important}
 
-.kb-body{padding:26px 32px 32px;font-size:13.5px;line-height:1.65;color:#1f2937;overflow-wrap:anywhere;min-width:0}
+.kb-body{padding:26px 32px 32px;font-size:13.5px;line-height:1.65;color:#1f2937;overflow-wrap:break-word;min-width:0}
+/* Never split words inside table cells; the table scrolls sideways instead. */
+html body .kb-body table,html body .kb-body th,html body .kb-body td{overflow-wrap:normal !important;word-break:normal !important;hyphens:manual}
+html body .kb-body td:first-child,html body .kb-body th:first-child{min-width:130px}
+html body .kb-body td{min-width:90px}
+html body .kb-body td a{overflow-wrap:anywhere}
 .kb-body h2{font-size:19px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em;color:#0f172a}
 .kb-body h3{font-size:12px;margin:26px 0 10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#374151;padding-bottom:8px;border-bottom:1px solid #eef0f2}
 .kb-body h4{font-size:13px;margin:16px 0 6px;font-weight:600;color:#0f172a}
@@ -2108,6 +2115,44 @@ html body .kba-del:hover{border-color:#e5e7eb !important;color:#b91c1c !importan
   .kba-row .kba-qty{grid-column:3;grid-row:2}
   .kba-row .kba-total{grid-column:4/6;grid-row:2}
 }
+</style>
+
+<style id="v85-kb-combo">
+/* V85: premium destination picker (replaces the native <select>) */
+.kbc{position:relative}
+html body .kbc-trigger{width:100%;display:flex !important;align-items:center;gap:10px;text-align:left;background:#fff !important;border:1px solid #d1d5db !important;border-radius:10px !important;padding:8px 12px !important;min-height:42px;cursor:pointer;color:#0f172a !important;font-weight:500 !important;box-shadow:0 1px 2px rgba(15,23,42,.04) !important;transition:border-color .15s,box-shadow .15s !important}
+html body .kbc-trigger:hover{border-color:#9ca3af !important}
+html body .kbc.open .kbc-trigger,html body .kbc-trigger:focus-visible{border-color:#0f172a !important;box-shadow:0 0 0 3px rgba(15,23,42,.08) !important;outline:none}
+.kbc-code{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:24px;padding:0 6px;border-radius:6px;background:#0f172a;color:#fff;font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.kbc-code.empty{background:#eef0f2;color:#9ca3af}
+.kbc-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.kbc-name{font-size:14px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbc-country{font-size:11.5px;color:#6b7280;font-weight:400;margin-top:2px}
+.kbc-placeholder .kbc-name{color:#9ca3af;font-weight:500}
+.kbc-chev{flex:0 0 auto;width:16px;height:16px;color:#6b7280;transition:transform .15s}
+.kbc.open .kbc-chev{transform:rotate(180deg)}
+.kbc-pop{position:absolute;left:0;top:calc(100% + 6px);width:min(420px,calc(100vw - 32px));background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 18px 48px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06);z-index:40;display:none;overflow:hidden}
+.kbc.open .kbc-pop{display:block;animation:kbcIn .14s ease-out}
+@keyframes kbcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.kbc-search{position:relative;padding:10px;border-bottom:1px solid #eef0f2}
+.kbc-search svg{position:absolute;left:22px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:#9ca3af;pointer-events:none}
+html body.theme-v41 .kbc-search input.kbc-input{width:100%;padding:9px 10px 9px 34px !important;border:1px solid #e5e7eb !important;border-radius:8px !important;background:#f9fafb !important;font-size:13px !important;box-shadow:none !important}
+html body.theme-v41 .kbc-search input.kbc-input:focus{background:#fff !important;border-color:#0f172a !important}
+.kbc-list{max-height:min(380px,55vh);overflow:auto;padding:6px;overscroll-behavior:contain}
+.kbc-group{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;padding:10px 10px 4px}
+.kbc-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:#1f2937;font-size:13.5px;position:relative}
+.kbc-opt .kbc-o-name{flex:1;min-width:0}
+.kbc-opt .kbc-o-code{font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:#6b7280;background:#f3f4f6;border-radius:5px;padding:4px 6px}
+.kbc-opt .kbc-o-check{width:14px;height:14px;color:#C01D2E;visibility:hidden}
+.kbc-opt.active{background:#f3f4f6}
+.kbc-opt.selected{font-weight:600;color:#0f172a}
+.kbc-opt.selected .kbc-o-check{visibility:visible}
+.kbc-opt mark{background:none;color:#C01D2E;font-weight:700;padding:0}
+.kbc-none{padding:22px 12px;text-align:center;color:#6b7280;font-size:13px}
+.kbc-foot{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid #eef0f2;background:#fafafb;font-size:11px;color:#9ca3af}
+.kbc-foot kbd{font:600 10px/1 ui-monospace,Menlo,monospace;border:1px solid #e5e7eb;border-bottom-width:2px;border-radius:4px;padding:2px 4px;background:#fff;color:#6b7280}
+.kb-field select#kbDest{position:absolute !important;opacity:0 !important;pointer-events:none !important;width:1px !important;height:1px !important}
+@media (max-width:900px){.kbc-pop{width:100%}.kbc-foot{display:none}}
 </style>
 
 <style id="v85-catalog-picker">
@@ -2344,7 +2389,7 @@ html body .kba-del:hover{border-color:#e5e7eb !important;color:#b91c1c !importan
     </header>
     <div class="kb-controls">
       <div class="kb-field">
-        <label for="kbDest">Destinasi</label>
+        <label>Destinasi</label>
         <select id="kbDest"><option value="">Memuatkan senarai…</option></select>
       </div>
       <div class="kb-field kb-field-search">
@@ -9059,8 +9104,9 @@ addRate();calc();
       const doc=new DOMParser().parseFromString(await r.text(),'text/html');
       dests=[...doc.querySelectorAll('a.row[href]')].map(a=>{
         const tier=a.querySelector('.tier');const name=(a.querySelector('.dest')?.childNodes[0]?.textContent||a.textContent).trim();
-        return {slug:a.getAttribute('href').replace(/\/$/,''),name,country:tier?tier.textContent.trim():'',upd:(a.querySelector('.upd')?.textContent||'').replace('updated','').trim(),search:(a.dataset.search||'').toLowerCase()};
+        return {slug:a.getAttribute('href').replace(/\/$/,''),name,country:tier?tier.textContent.trim():'',code:(a.querySelector('.dur')?.textContent||'').trim(),upd:(a.querySelector('.upd')?.textContent||'').replace('updated','').trim(),search:(a.dataset.search||'').toLowerCase()};
       });
+      window.__kbDestMeta=Object.fromEntries(dests.map(d=>[d.slug,{name:d.name,country:d.country,code:d.code}]));
       sel.innerHTML='<option value="">Pilih destinasi</option>'+dests.map(d=>`<option value="${esc(d.slug)}">${esc(d.name)}${d.country&&d.country!==d.name?' — '+esc(d.country):''}</option>`).join('');
       if(document.body.classList.contains('kb-mode'))autoSelect();
     }catch(err){
@@ -9123,6 +9169,7 @@ addRate();calc();
     $('kbFull').href=KB+(slug?slug+'/':'');
     if(!slug){$('kbTopics').innerHTML='';title.textContent='Pilih destinasi';meta.textContent='Rujukan add-on, harga tambah/tolak, surcharge, transport dan hotel.';body.innerHTML='<div class="kb-empty">Pilih destinasi untuk mula.</div>';return;}
     const d=dests.find(x=>x.slug===slug);
+    if(window.kbComboSync)window.kbComboSync();
     title.textContent=d?d.name:slug;
     meta.textContent='Memuatkan…';
     body.innerHTML='<div class="kb-loading">Memuatkan knowledge base…</div>';
@@ -9330,6 +9377,118 @@ addRate();calc();
     window.addEventListener('load',()=>setTimeout(hookReset,0));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+/* V85: premium destination picker for the Product Knowledge Base.
+   Keeps the hidden <select id="kbDest"> as the source of truth and fires its change event. */
+(function(){
+  const COUNTRY_FIX={jepun:'Japan',korea:'South Korea',maldives:'Maldives','new-zealand':'New Zealand',switzerland:'Switzerland',turki:'Turkey'};
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let sel,root,trigger,pop,input,list,items=[],shown=[],active=-1;
+
+  function readItems(){
+    const meta=window.__kbDestMeta||{};
+    items=[...sel.options].filter(o=>o.value).map(o=>{
+      const m=meta[o.value]||{};
+      const name=m.name||o.textContent.split(' — ')[0].trim();
+      let country=m.country&&m.country!==name?m.country:(COUNTRY_FIX[o.value]||o.textContent.split(' — ')[1]||'');
+      return {value:o.value,name,country:country||'Lain-lain',code:(m.code||'').toUpperCase()};
+    });
+  }
+
+  function build(){
+    sel=document.getElementById('kbDest'); if(!sel||document.querySelector('.kbc'))return;
+    root=document.createElement('div');root.className='kbc';
+    root.innerHTML=`<button type="button" class="kbc-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih destinasi">
+        <span class="kbc-code empty">—</span>
+        <span class="kbc-text kbc-placeholder"><span class="kbc-name">Pilih destinasi</span><span class="kbc-country">29 destinasi Private Tour</span></span>
+        <svg class="kbc-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="kbc-pop" role="dialog" aria-label="Pilih destinasi">
+        <div class="kbc-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input class="kbc-input" type="text" placeholder="Cari destinasi, negara atau kod…" autocomplete="off" aria-label="Cari destinasi"></div>
+        <div class="kbc-list" role="listbox"></div>
+        <div class="kbc-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> pilih</span><span><kbd>Enter</kbd> buka</span><span><kbd>Esc</kbd> tutup</span></div>
+      </div>`;
+    sel.insertAdjacentElement('afterend',root);
+    trigger=root.querySelector('.kbc-trigger');pop=root.querySelector('.kbc-pop');input=root.querySelector('.kbc-input');list=root.querySelector('.kbc-list');
+    trigger.addEventListener('click',()=>root.classList.contains('open')?close():open());
+    input.addEventListener('input',renderList);
+    input.addEventListener('keydown',onKey);
+    trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    list.addEventListener('mousemove',e=>{const o=e.target.closest('.kbc-opt');if(o)setActive(+o.dataset.i,false);});
+    list.addEventListener('click',e=>{const o=e.target.closest('.kbc-opt');if(o)choose(shown[+o.dataset.i]);});
+    document.addEventListener('mousedown',e=>{if(root.classList.contains('open')&&!root.contains(e.target))close();});
+    sel.addEventListener('change',syncTrigger);
+    // The KB script fills the select asynchronously; mirror it whenever options change.
+    new MutationObserver(()=>{readItems();syncTrigger();if(root.classList.contains('open'))renderList();}).observe(sel,{childList:true});
+    readItems();syncTrigger();
+  }
+
+  function syncTrigger(){
+    const it=items.find(x=>x.value===sel.value);
+    const code=root.querySelector('.kbc-code'),text=root.querySelector('.kbc-text');
+    if(it){
+      code.textContent=it.code||it.name.slice(0,3).toUpperCase();code.classList.remove('empty');
+      text.classList.remove('kbc-placeholder');
+      text.innerHTML=`<span class="kbc-name">${esc(it.name)}</span><span class="kbc-country">${esc(it.country)}</span>`;
+    }else{
+      code.textContent='—';code.classList.add('empty');text.classList.add('kbc-placeholder');
+      text.innerHTML=`<span class="kbc-name">${items.length?'Pilih destinasi':'Memuatkan…'}</span><span class="kbc-country">${items.length} destinasi Private Tour</span>`;
+    }
+  }
+
+  function open(){
+    readItems();root.classList.add('open');trigger.setAttribute('aria-expanded','true');
+    input.value='';renderList();
+    const i=shown.findIndex(x=>x.value===sel.value);setActive(i>=0?i:0,true);
+    setTimeout(()=>input.focus(),0);
+  }
+  function close(focus){root.classList.remove('open');trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus();}
+
+  function hl(text,q){
+    if(!q)return esc(text);
+    const i=text.toLowerCase().indexOf(q);if(i<0)return esc(text);
+    return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+  }
+
+  function renderList(){
+    const q=input.value.trim().toLowerCase();
+    shown=items.filter(it=>!q||[it.name,it.country,it.code,it.value].join(' ').toLowerCase().includes(q));
+    // Group by country, countries A–Z, keep original order inside each group.
+    const groups={};shown.forEach(it=>{(groups[it.country]=groups[it.country]||[]).push(it);});
+    const order=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
+    shown=order.flatMap(c=>groups[c]);
+    if(!shown.length){list.innerHTML=`<div class="kbc-none">Tiada destinasi untuk “${esc(input.value)}”.</div>`;active=-1;return;}
+    let i=0;
+    list.innerHTML=order.map(c=>`<div class="kbc-group">${esc(c)}</div>`+groups[c].map(it=>`<div class="kbc-opt${it.value===sel.value?' selected':''}" role="option" data-i="${i++}" aria-selected="${it.value===sel.value}">
+        <svg class="kbc-o-check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.5 14.5 15.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="kbc-o-name">${hl(it.name,q)}</span>${it.code?`<span class="kbc-o-code">${hl(it.code,q)}</span>`:''}</div>`).join('')).join('');
+    setActive(0,true);
+  }
+
+  function setActive(i,scroll){
+    active=i;
+    list.querySelectorAll('.kbc-opt').forEach(o=>o.classList.toggle('active',+o.dataset.i===i));
+    if(scroll){const o=list.querySelector(`.kbc-opt[data-i="${i}"]`);if(o)o.scrollIntoView({block:'nearest'});}
+  }
+
+  function onKey(e){
+    if(e.key==='ArrowDown'){e.preventDefault();if(shown.length)setActive(Math.min(active+1,shown.length-1),true);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(shown.length)setActive(Math.max(active-1,0),true);}
+    else if(e.key==='Enter'){e.preventDefault();if(shown[active])choose(shown[active]);}
+    else if(e.key==='Escape'){e.preventDefault();close(true);}
+  }
+
+  function choose(it){
+    if(!it)return;
+    close(true);
+    if(sel.value!==it.value){sel.value=it.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    syncTrigger();
+  }
+
+  window.kbComboSync=()=>{if(root){readItems();syncTrigger();}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
 </body></html>
