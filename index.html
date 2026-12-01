@@ -1987,6 +1987,23 @@ body.theme-v41 .live-dot,body.theme-v41 .itinerary-wa-live{background:#f0fdf4 !i
 html body.theme-v41 .workspace-tabs,html body #customizeWorkspace,html body #tabCustomizeBtn{display:none !important}
 #quotationWorkspace{display:block !important}
 </style>
+<style id="v85-hotel">
+.hotel-options{display:flex;flex-direction:column;gap:8px}
+.hotel-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;margin:0 !important;font-weight:400 !important}
+.hotel-opt:has(input:checked){border-color:#111827;box-shadow:0 0 0 1px #111827}
+html body .hotel-opt input[type=radio]{width:16px !important;height:16px !important;min-width:0 !important;padding:0 !important;margin:2px 0 0 !important;flex:0 0 16px !important;border:0 !important;box-shadow:none !important;background:none !important;accent-color:#111827;appearance:auto;-webkit-appearance:radio}
+html body .hotel-opt{display:flex !important;width:100%;box-sizing:border-box}
+html body .hotel-opt .ho-main{display:flex !important;width:auto !important}
+.hotel-opt .ho-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#111827}
+.hotel-opt .ho-main b{font-weight:600}
+.hotel-opt .ho-hotels{color:#6b7280;font-size:12px;line-height:1.4}
+.hotel-opt .ho-peak{color:#9a3412;font-size:11px}
+.hotel-opt .ho-price{flex:0 0 auto;font-size:12px;font-weight:600;color:#6b7280;white-space:nowrap}
+.hotel-opt .ho-price.up{color:#111827}
+#hotelStatus{margin-top:8px}
+html body #seasonAccommodationWrap{display:none !important}
+</style>
+
 <style id="v85-catalog-picker">
 .cat-picker{margin-bottom:6px}
 .cat-search-wrap{position:relative}
@@ -2055,6 +2072,12 @@ html body.theme-v41 .workspace-tabs,html body #customizeWorkspace,html body #tab
 </div>
 <div class="note">Destination akan diisi automatik berdasarkan nama pakej yang dikesan daripada catalog PDF. Tarikh Tamat akan auto-fill berdasarkan duration pakej selepas Tarikh Mula dipilih, kemudian peak/super peak surcharge akan dikira semula secara automatik. No. telefon dan email adalah optional. Bahagian advanced seperti Manual Override kini disorok dahulu dan hanya akan keluar apabila diklik.</div>
 <div class="sec">Pax</div><div class="fields3"><div><label>Adult</label><input id="ap" type="number" value="0"></div><div><label>Child With Bed</label><input id="wp" type="number" value="0"></div><div><label>Child No Bed</label><input id="cp" type="number" value="0"></div><div><label>Infant</label><input id="ip" type="number" value="0"></div><div><label>Infant Catalog Rate</label><input id="ir" type="number" value="0"></div><div><label>Discount / Pax</label><input id="disc" type="number" value="200"></div></div><div id="selectedRate" class="selectedrate">Masukkan jumlah pax selepas upload catalog untuk auto-pilih rate.</div>
+<div class="sec">Hotel</div>
+<div id="hotelPicker">
+  <div id="hotelOptions" class="hotel-options"><div class="note">Pilih catalog untuk lihat pilihan hotel.</div></div>
+  <div id="hotelStatus" class="note"></div>
+</div>
+
 <details class="optional-accordion">
   <summary>
     <span>⚙️ Manual Override & Peak Options</span>
@@ -3630,6 +3653,10 @@ function renderSeasonAccommodationOptions(){
   wrap.classList.remove('hide');
   updateSeasonAccommodationStatus();
 }
+
+// V85: hotel picker (plain script) drives the accommodation season profile.
+window.renderSeasonAccommodationOptions=renderSeasonAccommodationOptions;
+window.selectedSeasonAccommodation=selectedSeasonAccommodation;
 
 function recurringTemplateRangesForTrip(template,start,end){
   const ranges=[];
@@ -7463,7 +7490,7 @@ function computeCustomTotals(){
 
  if($('useHotelUpgrade').checked){
    let rate=n('hotelUpgradeRate')||C.hotelUpgrade,nights=n('hotelUpgradeNights');
-   addPax('Hotel Upgrade (Catalog PDF)',rate,nights);
+   addPax(window.hotelUpgradeLabel?window.hotelUpgradeLabel():'Hotel Upgrade (Catalog PDF)',rate,nights);
  }
 
  let total=perPax*paid+perBooking+adultPerPax*n('ap')+childPerPax*(n('wp')+n('cp'));
@@ -8085,6 +8112,8 @@ function buildWhatsAppSummary(){
   const addonLines=[];
 
   // Peak / super peak.
+  const seasonHotelTag=(C.hotelSel&&C.hotelSel.hasPeakCol)?` (${C.hotelSel.tier})`:'';
+  const seasonUnit=C.isHoneymoonPackage?'couple':'pax';
   season.lines.forEach(sl=>{
     const icon='🔹'; // V85: one bullet style for every add-on line
 
@@ -8100,7 +8129,7 @@ function buildWhatsAppSummary(){
       if(cp&&CNB_SEASON_CHARGE)parts.push(`CNB ${waMoney(sl.cnbAmount)}/pax × ${cp}`);
 
       addonLines.push(
-        `${icon} ${sl.label} surcharge: ${sl.percent}% per pax (${parts.join(' · ')}) = ${waMoney(total)}`
+        `${icon} ${sl.label}${seasonHotelTag} surcharge: ${sl.percent}% per pax (${parts.join(' · ')}) = ${waMoney(total)}`
       );
       return;
     }
@@ -8117,12 +8146,12 @@ function buildWhatsAppSummary(){
     if(sl.nights&&sl.rate){
       const total=sl.rate*sl.nights*affectedPax;
       addonLines.push(
-        `${icon} ${sl.label} surcharge: ${waMoney(sl.rate)}/pax/night × ${sl.nights} night${sl.nights>1?'s':''} × ${affectedPax} pax = ${waMoney(total)}`
+        `${icon} ${sl.label}${seasonHotelTag} surcharge: ${waMoney(sl.rate)}/${seasonUnit}/night × ${sl.nights} night${sl.nights>1?'s':''} × ${affectedPax} ${seasonUnit} = ${waMoney(total)}`
       );
     }else{
       const total=sl.amount*affectedPax;
       addonLines.push(
-        `${icon} ${sl.label} surcharge: ${waMoney(sl.amount)}/pax × ${affectedPax} pax = ${waMoney(total)}`
+        `${icon} ${sl.label}${seasonHotelTag} surcharge: ${waMoney(sl.amount)}/${seasonUnit} × ${affectedPax} ${seasonUnit} = ${waMoney(total)}`
       );
     }
   });
@@ -8160,6 +8189,7 @@ function buildWhatsAppSummary(){
 
   // Customization items
   custom.items.forEach(it=>{
+    if(/^Hotel Upgrade/.test(it.label)&&window.hotelUpgradeWaLine){const hl=window.hotelUpgradeWaLine(it,paid,waMoney);if(hl){addonLines.push(hl);return;}}
     if(it.basis==='pax'){
       addonLines.push(`🔹 ${it.label}: ${waMoney(it.rate)}/pax × ${it.qty} = ${waMoney(it.perPax)}/pax`);
     }else if(it.basis==='category'){
@@ -8638,6 +8668,7 @@ addRate();calc();
       // Clear fields carried over from the previous package so the new catalog fills them fresh.
       ['duration','destination'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       await input.onchange({target:{files:[file]}});
+      if(window.loadHotelOptions)await window.loadHotelOptions(BASE+it.href);
       st.innerHTML='<span class="cat-picked">✓ Loaded: '+esc(it.dest+' '+it.tier+' '+it.dur)+'</span> · updated '+esc(it.upd)+' · <a href="'+esc(BASE+it.href)+'" target="_blank" rel="noopener">lihat catalog</a>';
     }catch(err){
       console.error('CATALOG PDF ERROR:',err);
@@ -8664,6 +8695,175 @@ addRate();calc();
   const el=document.getElementById('preparedBy');if(!el)return;
   try{const v=localStorage.getItem('ptq_preparedBy');if(v)el.value=v;}catch(e){}
   el.addEventListener('input',()=>{try{localStorage.setItem('ptq_preparedBy',el.value.trim());}catch(e){}});
+})();
+</script>
+<script>
+/* V85: Hotel option picker — reads the "Accommodation Upgrade & Peak Season" table from the
+   Catalog PT page, adds the upgrade charge automatically and makes peak season follow the hotel. */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const money=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
+  const rm=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+  const clean=x=>String(x||'').replace(/\s+/g,' ').trim();
+
+  // "RM60/pax/night", "Add RM460/couple/night", "RM100" (table cells are per night per pax by convention)
+  function parseRate(cell,defaultPer){
+    const t=clean(cell);
+    if(!t||t==='-'||/^n\/?a$/i.test(t))return null;
+    const m=t.match(/RM\s*([\d,]+(?:\.\d+)?)/i); if(!m)return null;
+    const basis=/couple/i.test(t)?'couple':/room/i.test(t)?'room':'pax';
+    const per=/night/i.test(t)?'night':defaultPer;
+    const note=/weekday|weekend/i.test(t)?t:'';
+    return {amount:money(m[1]),basis,per,note};
+  }
+
+  function parseHotelTable(doc){
+    const tables=[...doc.querySelectorAll('table')];
+    const table=tables.find(tb=>{const h=tb.querySelector('tr');return h&&/^accommodation/i.test(clean(h.textContent));});
+    if(!table)return [];
+    const rows=[...table.querySelectorAll('tr')];
+    const heads=[...rows[0].querySelectorAll('th,td')].map(c=>clean(c.textContent));
+    const valueHeads=heads.slice(1);
+    const col=re=>valueHeads.findIndex(h=>re.test(h));
+    const iUp=col(/upgrade|add\s*on/i), iSuper=col(/super/i), iPeak=valueHeads.findIndex((h,i)=>/peak/i.test(h)&&i!==iSuper);
+    const out=[];
+    rows.slice(1).forEach((tr,i)=>{
+      const cells=[...tr.querySelectorAll('td,th')].map(c=>clean(c.textContent));
+      if(cells.length<2)return;
+      const tier=cells[0];
+      const extra=cells.length-1-valueHeads.length;   // hotel-name cell present when row is one cell longer than header
+      const hotels=extra>=1?cells.slice(1,1+extra).join(' / '):'';
+      const vals=cells.slice(1+Math.max(extra,0));
+      const upgrade=iUp>=0?parseRate(vals[iUp],'night'):null;
+      const peak=iPeak>=0?parseRate(vals[iPeak],'night'):null;
+      const sup=iSuper>=0?parseRate(vals[iSuper],'night'):null;
+      out.push({id:'hotel-'+i,tier,hotels,upgrade,peak,super:sup,hasPeakCol:iPeak>=0});
+    });
+    return out;
+  }
+
+  // Catalogs without a table: "Upgrade to 4 Star Hotel: RM250/person", "upgrade to 4 Star is RM400 per person"
+  function parseHotelNote(text){
+    const t=clean(text);
+    const m=t.match(/upgrade\s+to\s+(4\s*Star(?:\s*Hotel)?)[^.]{0,40}?RM\s*([\d,]+)\s*(?:per|\/)\s*(person|pax|couple)/i);
+    if(!m)return [];
+    const basis=/couple/i.test(m[3])?'couple':'pax';
+    return [
+      {id:'hotel-0',tier:'3 Star Hotel',hotels:'Default catalog hotel',upgrade:null,peak:null,super:null,hasPeakCol:false},
+      {id:'hotel-1',tier:'4 Star Hotel',hotels:'',upgrade:{amount:money(m[2]),basis,per:'trip',note:''},peak:null,super:null,hasPeakCol:false}
+    ];
+  }
+
+  window.loadHotelOptions=async function(pageUrl){
+    const box=$('hotelOptions'),st=$('hotelStatus');
+    C.hotelOptions=[];C.hotelSel=null;
+    try{
+      const r=await fetch(pageUrl,{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
+      const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+      let opts=parseHotelTable(doc);
+      if(!opts.length)opts=parseHotelNote(doc.body.textContent);
+      C.hotelOptions=opts;
+    }catch(err){console.error('HOTEL TABLE ERROR:',err);}
+    renderHotelOptions();
+    const def=C.hotelOptions.find(o=>!o.upgrade)||C.hotelOptions[0]||null;
+    applyHotel(def?def.id:null);
+    if(!C.hotelOptions.length)st.textContent='Catalog ini tiada pilihan upgrade hotel.';
+  };
+
+  function perPaxRate(r){
+    if(!r)return 0;
+    if(r.basis==='couple')return C.isHoneymoonPackage?r.amount:r.amount/2;
+    return r.amount;
+  }
+  function unitLabel(r){
+    const b=(r.basis==='couple'&&C.isHoneymoonPackage)||r.basis==='couple'?'couple':'pax';
+    return '/'+b+(r.per==='night'?'/night':'');
+  }
+  function nightsCount(){
+    const d=(typeof autoDuration==='function'?autoDuration():'')||'';
+    const m=d.match(/(\d+)\s*N/i); if(m)return +m[1];
+    const s=$('start').value,e=$('end').value;
+    if(s&&e)return Math.max(0,Math.round((new Date(e+'T00:00:00')-new Date(s+'T00:00:00'))/86400000));
+    return 0;
+  }
+
+  function renderHotelOptions(){
+    const box=$('hotelOptions'); if(!box)return;
+    const opts=C.hotelOptions||[];
+    if(!opts.length){box.innerHTML='<div class="note">Catalog ini tiada pilihan upgrade hotel. Harga pakej ikut hotel default catalog.</div>';return;}
+    box.innerHTML=opts.map(o=>{
+      const price=o.upgrade?'+'+rm(o.upgrade.amount)+unitLabel(o.upgrade):'Included';
+      const peak=o.peak?`Peak ${rm(o.peak.amount)}${unitLabel(o.peak)}`+(o.super&&o.super.amount!==o.peak.amount?` · Super Peak ${rm(o.super.amount)}${unitLabel(o.super)}`:''):'';
+      return `<label class="hotel-opt"><input type="radio" name="hotelOpt" value="${o.id}">
+        <span class="ho-main"><b>${esc(o.tier)}</b>${o.hotels?`<span class="ho-hotels">${esc(o.hotels)}</span>`:''}${peak?`<span class="ho-peak">${esc(peak)}</span>`:''}${o.upgrade&&o.upgrade.note?`<span class="ho-peak">${esc(o.upgrade.note)}</span>`:''}</span>
+        <span class="ho-price${o.upgrade?' up':''}">${esc(price)}</span></label>`;
+    }).join('');
+    box.querySelectorAll('input[name=hotelOpt]').forEach(r=>r.addEventListener('change',()=>applyHotel(r.value)));
+  }
+
+  function syncHotelUpgradeFields(){
+    const o=C.hotelSel;
+    const use=$('useHotelUpgrade'),rate=$('hotelUpgradeRate'),nights=$('hotelUpgradeNights');
+    if(!use||!rate||!nights)return;
+    if(o&&o.upgrade){
+      use.checked=true;
+      rate.value=perPaxRate(o.upgrade);
+      nights.value=o.upgrade.per==='night'?nightsCount():1;
+    }else if(C.hotelOptions&&C.hotelOptions.length){
+      use.checked=false;nights.value=0;
+    }
+  }
+
+  function applyHotel(id){
+    const o=(C.hotelOptions||[]).find(x=>x.id===id)||null;
+    C.hotelSel=o;
+    const r=document.querySelector(`input[name=hotelOpt][value="${id}"]`); if(r)r.checked=true;
+    // Peak season follows the chosen hotel when the table carries a peak column.
+    if(o&&o.hasPeakCol){
+      C.accomSeasonProfiles=C.hotelOptions.filter(x=>x.peak).map(x=>({id:x.id,name:x.tier+(x.hotels?' — '+x.hotels:''),peak:perPaxRate(x.peak),super:perPaxRate(x.super||x.peak),raw:''}));
+      if(typeof renderSeasonAccommodationOptions==='function')renderSeasonAccommodationOptions();
+      const sel=$('seasonAccommodation');
+      if(sel&&[...sel.options].some(op=>op.value===o.id))sel.value=o.id;
+    }
+    syncHotelUpgradeFields();
+    const st=$('hotelStatus');
+    if(st){
+      if(!o)st.textContent='';
+      else if(o.upgrade){
+        const n=o.upgrade.per==='night'?nightsCount():1;
+        st.textContent=`${o.tier}: upgrade ${rm(o.upgrade.amount)}${unitLabel(o.upgrade)}`+(o.upgrade.per==='night'?` × ${n} malam`:'')+(o.peak?` · peak season ikut rate ${o.tier}`:'')+'. Auto masuk dalam quotation.';
+      }else st.textContent=`${o.tier} (included dalam harga pakej)`+(o.peak?` · peak season ikut rate ${o.tier}`:'')+'.';
+    }
+    if(typeof calc==='function')calc();
+  }
+
+  // Label + WhatsApp line used by the calculation engine.
+  window.hotelUpgradeLabel=()=>C.hotelSel&&C.hotelSel.upgrade?`Hotel Upgrade (${C.hotelSel.tier})`:'Hotel Upgrade (Catalog PDF)';
+  window.hotelUpgradeWaLine=(it,paid,waMoney)=>{
+    const o=C.hotelSel; if(!o||!o.upgrade)return null;
+    const u=o.upgrade, qtyWord=(u.basis==='couple'&&C.isHoneymoonPackage)?'couple':'pax';
+    const per=u.per==='night'?` × ${it.qty} night${it.qty>1?'s':''}`:'';
+    const nightTag=u.per==='night'?'/night':'';
+    const rateText=(u.basis==='couple'&&!C.isHoneymoonPackage)
+      ? `${waMoney(it.rate)}/pax${nightTag} (${waMoney(u.amount)}/couple${nightTag})`
+      : `${waMoney(it.rate)}${unitLabel(u)}`;
+    return `🔹 ${it.label}: ${rateText}${per} × ${paid} ${qtyWord} = ${waMoney(it.total)}`;
+  };
+
+  // Keep nights in step with the dates before every calculation.
+  function hookCalc(){
+    if(window.__hotelHooked||typeof window.calc!=='function')return;
+    window.__hotelHooked=true;
+    const orig=window.calc;
+    window.calc=function(){syncHotelUpgradeFields();return orig.apply(this,arguments);};
+    if(typeof window.resetForm==='function'){
+      const origReset=window.resetForm;
+      window.resetForm=function(){const r=origReset.apply(this,arguments);const def=(C.hotelOptions||[]).find(o=>!o.upgrade)||(C.hotelOptions||[])[0];applyHotel(def?def.id:null);return r;};
+    }
+  }
+  window.addEventListener('load',()=>setTimeout(hookCalc,0));
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(hookCalc,0));
 })();
 </script>
 </body></html>
