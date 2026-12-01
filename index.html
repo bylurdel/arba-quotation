@@ -7490,7 +7490,12 @@ function computeCustomTotals(){
 
  if($('useHotelUpgrade').checked){
    let rate=n('hotelUpgradeRate')||C.hotelUpgrade,nights=n('hotelUpgradeNights');
-   addPax(window.hotelUpgradeLabel?window.hotelUpgradeLabel():'Hotel Upgrade (Catalog PDF)',rate,nights);
+   // V85: Child No Bed is not charged for a hotel upgrade — Adult + CWB only.
+   let payers=n('ap')+n('wp'),total=(Number(rate)||0)*(Number(nights)||0)*payers;
+   if(total){
+     perBooking+=total;
+     items.push({label:window.hotelUpgradeLabel?window.hotelUpgradeLabel():'Hotel Upgrade (Catalog PDF)',basis:'booking',rate:Number(rate),qty:Number(nights),payers,total,hotelUpgrade:true});
+   }
  }
 
  let total=perPax*paid+perBooking+adultPerPax*n('ap')+childPerPax*(n('wp')+n('cp'));
@@ -7745,6 +7750,7 @@ function updatePrintQuote(){
   addCharge('Last Minute Surcharge',paid,last);
   addCharge('Additional Charge / Pax',paid,xp);
   custom.items.forEach(it=>{
+    if(it.hotelUpgrade){addCharge(it.label,it.payers,it.rate*it.qty);return;}
     if(it.basis==='pax')addCharge(`Custom: ${it.label}`,paid,it.perPax);
     else if(it.basis==='category'){
       if(ap&&it.adultRate)addCharge(`Custom: ${it.label} - Adult`,ap,it.adultRate*it.qty);
@@ -8848,7 +8854,7 @@ addRate();calc();
     const rateText=(u.basis==='couple'&&!C.isHoneymoonPackage)
       ? `${waMoney(it.rate)}/pax${nightTag} (${waMoney(u.amount)}/couple${nightTag})`
       : `${waMoney(it.rate)}${unitLabel(u)}`;
-    return `🔹 ${it.label}: ${rateText}${per} × ${paid} ${qtyWord} = ${waMoney(it.total)}`;
+    return `🔹 ${it.label}: ${rateText}${per} × ${it.payers!=null?it.payers:paid} ${qtyWord} = ${waMoney(it.total)}`;
   };
 
   // Keep nights in step with the dates before every calculation.
