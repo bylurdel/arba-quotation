@@ -2082,6 +2082,7 @@ html body .kb-add:hover{border-color:#0f172a !important;background:#0f172a !impo
 html body .kb-add.minus{color:#b91c1c !important;border-color:#fecaca !important}
 html body .kb-add.minus:hover{background:#b91c1c !important;border-color:#b91c1c !important;color:#fff !important}
 html body .kb-add.added{background:#f0fdf4 !important;border-color:#86efac !important;color:#15803d !important}
+html body .kb-add.added:hover{background:#fef2f2 !important;border-color:#fca5a5 !important;color:#b91c1c !important}
 .kb-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.25);transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
 .kb-toast.show{opacity:1;transform:translate(-50%,0)}
 .kb-toast a{color:#fca5a5;font-weight:600;margin-left:8px;cursor:pointer;text-decoration:underline}
@@ -2323,9 +2324,31 @@ html body.theme-v41 .kbc-search input.kbc-input:focus{background:#fff !important
 </div>
 
 <div class="card">
+<details class="optional-accordion section-accordion" id="customSectionCard">
+  <summary>
+    <span><span class="step">4</span>Custom Section</span>
+    <span class="optional-badge">Optional</span>
+  </summary>
+  <div class="optional-body">
+    <div class="cs-toolbar">
+      <button type="button" class="s" id="csFill">↓ Isi dari catalog</button>
+      <button type="button" class="s" id="csClear">Kosongkan</button>
+      <span id="csStatus" class="note">Isi sendiri, atau tarik dari catalog dan ubah ikut permintaan customer.</span>
+    </div>
+    <label for="csItin">Itinerary</label>
+    <textarea id="csItin" class="cs-area" rows="8" placeholder="e.g. Day 1: Arrival &amp; check-in&#10;Day 2: City tour&#10;Day 3: Free &amp; easy"></textarea>
+    <label for="csInc">Inclusions</label>
+    <textarea id="csInc" class="cs-area" rows="5" placeholder="One per line, ✅ is added automatically&#10;e.g. Return flight tickets&#10;4 nights hotel accommodation"></textarea>
+    <label for="csExc">Exclusions</label>
+    <textarea id="csExc" class="cs-area" rows="5" placeholder="One per line, ❌ is added automatically&#10;e.g. Travel insurance&#10;Personal expenses"></textarea>
+  </div>
+</details>
+</div>
+
+<div class="card">
 <details class="optional-accordion section-accordion">
   <summary>
-    <span><span class="step">4</span>Flight & Free Gift</span>
+    <span><span class="step">5</span>Flight & Free Gift</span>
     <span class="optional-badge">Optional</span>
   </summary>
   <div class="optional-body">
@@ -8508,6 +8531,7 @@ function buildWhatsAppSummary(){
     x.push(`🎁 Free Gift: ${$('gift').value.trim()}`);
   }
 
+  if(window.customSectionWaLines){const cs=window.customSectionWaLines();if(cs.length)x.push('',...cs);}
   x.push('',`📌 PAYMENT INFO`,``);
 
   if(daysLeft!==null && daysLeft<45){
@@ -9338,6 +9362,18 @@ addRate();calc();
     toast(`${a.deduct?'Tolak':'Tambah'}: ${esc(a.label)} masuk quotation<a data-view-quote>Lihat</a>`);
   }
 
+  // Clicking "✓ Ditambah" again takes the add-on back out of the quotation.
+  function removeFromButton(btn){
+    const deduct=!!btn.dataset.deduct;
+    const list=window.__kbAddons||[];
+    const i=list.findIndex(a=>a.label===btn.dataset.label&&String(a.price)===String(btn.dataset.price)&&!!a.deduct===deduct&&a.dest===current);
+    const a=i>=0?list[i]:null;
+    if(i>=0)list.splice(i,1);
+    btn.classList.remove('added');btn.textContent=deduct?'− Tolak':'+ Tambah';
+    renderAddons();if(typeof calc==='function')calc();
+    toast(`Dibuang dari quotation: ${esc(a?a.label:btn.dataset.label)}`);
+  }
+
   /* ---------- add-on list inside the quotation form ---------- */
   function renderAddons(){
     const box=$('kbAddonList'); if(!box)return;
@@ -9371,7 +9407,7 @@ addRate();calc();
     const tab=e.target.closest('.ptq-tab'); if(tab){setView(tab.dataset.view);return;}
     if(e.target.closest('[data-view-quote]')){setView('quote');const s=$('kbAddonList');if(s)setTimeout(()=>s.scrollIntoView({block:'center'}),50);return;}
     if(e.target.closest('[data-view-kb]')){setView('kb');return;}
-    const add=e.target.closest('.kb-add'); if(add){if(!add.classList.contains('added'))addFromButton(add);return;}
+    const add=e.target.closest('.kb-add'); if(add){if(add.classList.contains('added'))removeFromButton(add);else addFromButton(add);return;}
     const del=e.target.closest('.kba-del'); if(del){const a=findAddon(del);window.__kbAddons=(window.__kbAddons||[]).filter(x=>x!==a);renderAddons();if(typeof calc==='function')calc();return;}
     const tp=e.target.closest('.kb-topic'); if(tp){topic=tp.dataset.topic;$('kbSearch').value='';renderTopics();render();$('kbBody').scrollIntoView({block:'nearest'});}
   });
@@ -9507,6 +9543,114 @@ addRate();calc();
 
   window.kbComboSync=()=>{if(root){readItems();syncTrigger();}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+<style id="v85-custom-section">
+.cs-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+html body .cs-toolbar button{padding:7px 12px !important;font-size:12px !important}
+.cs-toolbar .note{flex:1 1 220px}
+#customSectionCard label{margin-top:14px !important}
+#customSectionCard label:first-of-type{margin-top:0 !important}
+html body textarea.cs-area{width:100%;box-sizing:border-box;min-height:110px;line-height:1.55 !important;font-size:13px !important;resize:vertical}
+html body textarea#csItin{min-height:180px}
+</style>
+<script>
+/* V85: Custom Section — editable Itinerary / Inclusions / Exclusions added to the WhatsApp quote. */
+(function(){
+  const BASE='https://prod-at22.github.io/catalog-pt-public/';
+  const $=id=>document.getElementById(id);
+  const clean=x=>String(x||'').replace(/\s+/g,' ').trim();
+  const status=t=>{const s=$('csStatus');if(s)s.textContent=t;};
+
+  // Itinerary text from a catalog page's itinerary table (Day title + activities, sub-activities indented).
+  function itineraryFromDoc(doc){
+    const days=[];
+    doc.querySelectorAll('table.itin-table tbody tr, table.itin-table tr').forEach(tr=>{
+      const cell=tr.querySelector('td.col-activities'); if(!cell)return;
+      const titleEl=cell.querySelector('.day-title'); if(!titleEl)return;
+      const num=clean(titleEl.querySelector('.day-num')?.textContent||'');
+      const title=clean(titleEl.textContent.replace(num,''));
+      const lines=[`${num||'Day '+(days.length+1)}: ${title}`];
+      const walk=(ul,depth)=>[...ul.children].forEach(li=>{
+        const own=clean([...li.childNodes].filter(n=>!(n.nodeType===1&&/^(UL|OL)$/.test(n.tagName))).map(n=>n.textContent).join(' '));
+        if(own)lines.push(`${'  '.repeat(depth)}- ${own}`);
+        li.querySelectorAll(':scope > ul, :scope > ol').forEach(sub=>walk(sub,depth+1));
+      });
+      const ul=cell.querySelector(':scope > ul, ul.activities'); if(ul)walk(ul,0);
+      if(!days.some(d=>d[0]===lines[0]))days.push(lines);
+    });
+    return days.map(d=>d.join('\n')).join('\n\n');
+  }
+  const listFrom=(doc,sel)=>[...doc.querySelectorAll(sel+' li')].map(li=>clean(li.textContent)).filter(Boolean).join('\n');
+
+  // Manual PDF upload fallback: use the engine's parsed itinerary.
+  function itineraryFromEngine(){
+    const it=(typeof C!=='undefined'&&C.defaultItinerary)||[];
+    return it.map((d,i)=>[`Day ${d.originalDay||i+1}: ${clean(d.title)}`,...(d.activities||[]).map(a=>'- '+clean(a))].join('\n')).join('\n\n');
+  }
+
+  async function fill(){
+    const has=['csItin','csInc','csExc'].some(id=>$(id).value.trim());
+    if(has&&!confirm('Ganti isi Custom Section sekarang dengan itinerary, inclusions dan exclusions dari catalog?'))return;
+    const href=window.__catHref;
+    if(!href){
+      const it=itineraryFromEngine();
+      if(it){$('csItin').value=it;status('Itinerary diambil dari PDF yang di-upload. Inclusions/Exclusions isi sendiri.');refresh();}
+      else status('Pilih pakej dari Catalog PT dulu.');
+      return;
+    }
+    status('Menarik dari catalog…');
+    try{
+      const r=await fetch(BASE+href,{cache:'no-cache'}); if(!r.ok)throw new Error('HTTP '+r.status);
+      const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+      $('csItin').value=itineraryFromDoc(doc);
+      $('csInc').value=listFrom(doc,'.includes');
+      $('csExc').value=listFrom(doc,'.excludes');
+      status('Diisi dari catalog. Ubah ikut permintaan customer — WhatsApp preview terus update.');
+      refresh();
+    }catch(err){console.error('CUSTOM SECTION FILL ERROR:',err);status('Gagal tarik dari catalog. Semak internet atau isi sendiri.');}
+  }
+
+  // WhatsApp lines for the quote (only sections that have content).
+  window.customSectionWaLines=function(){
+    const out=[];
+    const itin=($('csItin')?.value||'').replace(/\r/g,'').split('\n');
+    if(itin.some(l=>l.trim())){
+      out.push('*Itinerary:*');
+      itin.forEach(l=>{
+        const t=l.replace(/\s+$/,'');
+        if(!t.trim()){out.push('');return;}
+        const depth=(t.match(/^\s*/)[0].length)>=2;
+        const body=t.trim();
+        if(/^day\s*\d+/i.test(body))out.push(`*${body}*`);
+        else if(/^[-•*◦]\s*/.test(body))out.push(`${depth?'   ◦ ':'• '}${body.replace(/^[-•*◦]\s*/,'')}`);
+        else out.push(body);
+      });
+      while(out.length&&out[out.length-1]==='')out.pop();
+    }
+    const list=(id,title,mark)=>{
+      const items=($(id)?.value||'').split('\n').map(l=>l.trim().replace(/^(✅|❌|✔️?|✖️?|[-•*])\s*/,'')).filter(Boolean);
+      if(!items.length)return;
+      if(out.length)out.push('');
+      out.push(`*${title}:*`,...items.map(i=>`${mark} ${i}`));
+    };
+    list('csInc','Inclusions','✅');
+    list('csExc','Exclusions','❌');
+    return out;
+  };
+
+  function refresh(){if(typeof calc==='function')calc();}
+  function init(){
+    if(!$('csItin'))return;
+    $('csFill').addEventListener('click',fill);
+    $('csClear').addEventListener('click',()=>{['csItin','csInc','csExc'].forEach(id=>$(id).value='');status('Dikosongkan.');refresh();});
+    ['csItin','csInc','csExc'].forEach(id=>{let t;$(id).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(refresh,200);});});
+    window.addEventListener('load',()=>setTimeout(()=>{
+      if(window.__csResetHooked||typeof window.resetForm!=='function')return;window.__csResetHooked=true;
+      const o=window.resetForm;window.resetForm=function(){['csItin','csInc','csExc'].forEach(id=>{const e=$(id);if(e)e.value='';});return o.apply(this,arguments);};
+    },0));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body></html>
