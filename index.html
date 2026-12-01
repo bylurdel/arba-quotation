@@ -8562,7 +8562,18 @@ function buildWhatsAppSummary(){
     x.push(`⚠️ Seat & harga pakej tidak akan di-lock selagi pihak kami belum menerima sebarang bayaran deposit. Booking adalah berdasarkan first come, first served basis.`);
   }
 
-  return x.join('\n');
+  // V85: a divider line between the main sections of the quote.
+  const WA_SEP='▁▁▁▁▁▁▁▁▁▁';
+  const isSection=l=>/^\*(Package Price:|✈️ Flight|Add-on:|Total Before Discount|Itinerary:|Inclusions:|Exclusions:)/.test(l)||/^📌 PAYMENT INFO/.test(l);
+  const y=[];
+  x.forEach((l,i)=>{
+    if(i>0&&isSection(l)){
+      while(y.length&&y[y.length-1]==='')y.pop();
+      y.push('',WA_SEP,'');
+    }
+    y.push(l);
+  });
+  return y.join('\n');
 }
 
 function updateWhatsAppPreview(){
