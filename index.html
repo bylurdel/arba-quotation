@@ -2054,8 +2054,14 @@ html body .kb-body td a{overflow-wrap:anywhere}
 .kb-body tr:first-child td{border-top:0}
 .kb-body tbody tr:hover td{background:#fcfcfd}
 .kb-body td:first-child{font-weight:500;color:#0f172a}
-.kb-body .kb-price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kb-body td.kb-price{font-weight:600;color:#0f172a}
+.kb-body td.kb-price{font-weight:600;color:#0f172a;font-variant-numeric:tabular-nums}
+.kb-body .kb-num{text-align:right;white-space:nowrap}
+.kb-body th{text-align:left}
+.kb-body table.cmp{table-layout:fixed;min-width:680px}
+.kb-body table.cmp th:first-child,.kb-body table.cmp td:first-child{width:20%}
+.kb-body table.cmp td{color:#1f2937}
+.kb-body table.cmp td:first-child{color:#0f172a;font-weight:600}
+.kb-body table.cmp th{white-space:normal}
 .kb-body img{max-width:100%;height:auto;border-radius:10px}
 .kb-body details{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
 .kb-body summary{cursor:pointer;font-weight:600;color:#0f172a}
@@ -9136,13 +9142,18 @@ addRate();calc();
     doc.querySelectorAll('*').forEach(el=>{
       [...el.attributes].forEach(a=>{
         const n=a.name.toLowerCase();
-        if(n.startsWith('on')||n==='style'||n==='id'||n==='class'&&!/ssub/.test(a.value))el.removeAttribute(a.name);
+        if(n.startsWith('on')||n==='style'||n==='id'||n==='align'||n==='width'||n==='class'&&!/ssub|cmp/.test(a.value))el.removeAttribute(a.name);
+        if(n==='class'&&/cmp/.test(a.value))el.setAttribute('class','cmp');
         if((n==='href'||n==='src')&&/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name);
       });
       if(el.tagName==='A'){el.setAttribute('target','_blank');el.setAttribute('rel','noopener');}
       if(el.tagName==='IMG'){el.setAttribute('loading','lazy');}
     });
     doc.querySelectorAll('table').forEach(t=>{const w=doc.createElement('div');w.className='kb-tablewrap';t.replaceWith(w);w.appendChild(t);});
+    // Display glossary: spell out KB shorthand for customer-facing staff.
+    const GLOSS=[[/\bHNY\b/g,'Honeymoon'],[/\bAkomodasi\b/g,'Accommodation'],[/\bAKOMODASI\b/g,'ACCOMMODATION']];
+    const tw=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+    while(tw.nextNode()){const n=tw.currentNode;let v=n.nodeValue;GLOSS.forEach(([re,rep])=>{v=v.replace(re,rep);});if(v!==n.nodeValue)n.nodeValue=v;}
     return doc.body.firstChild.innerHTML;
   }
 
@@ -9266,11 +9277,13 @@ addRate();calc();
       const headRow=[...tb.querySelectorAll('tr')].find(tr=>tr.querySelector('th'));
       const heads=headRow?[...headRow.children].map(c=>clean(c.textContent).toLowerCase()):[];
       const width=heads.length;
-      const carry=[];const priceCols=new Set();const title=tableTitle(tb);
+      const carry=[];const colCells={};const colPrices={};let bodyRows=0;const title=tableTitle(tb);
       [...tb.querySelectorAll('tr')].forEach(tr=>{
         if(tr.querySelector('th'))return;
         const cells=[...tr.children];
         const offset=width&&cells.length<width?width-cells.length:0;   // rowspan cells missing on the left
+        bodyRows++;
+        cells.forEach((c,ci)=>{const col=ci+offset;(colCells[col]=colCells[col]||[]).push(c);if(PRICE_RE.test(c.textContent))colPrices[col]=(colPrices[col]||0)+1;});
         const abs=[];for(let i=0;i<offset;i++)abs.push(carry[i]||'');
         cells.forEach(c=>abs.push(clean(c.textContent)));
         abs.forEach((v,i)=>{if(i>=offset)carry[i]=v;});
@@ -9280,7 +9293,7 @@ addRate();calc();
         cells.forEach((cell,ci)=>{
           const col=ci+offset,txt=clean(cell.textContent);
           const m=txt.match(PRICE_RE); if(!m)return;
-          priceCols.add(col);cell.classList.add('kb-price');
+          cell.classList.add('kb-price');
           const deduct=/tolak|deduct|minus/.test(heads[col]||'');
           const btn=document.createElement('button');
           btn.type='button';btn.className='kb-add'+(deduct?' minus':'');
@@ -9293,7 +9306,12 @@ addRate();calc();
           cell.appendChild(btn);
         });
       });
-      if(headRow)[...headRow.children].forEach((th,i)=>{if(priceCols.has(i))th.classList.add('kb-price');});
+      // A column counts as numeric only when most of its rows are prices — header and cells then align right together.
+      Object.keys(colPrices).forEach(col=>{
+        if(colPrices[col]/Math.max(bodyRows,1)<0.6)return;
+        (colCells[col]||[]).forEach(c=>c.classList.add('kb-num'));
+        if(headRow&&headRow.children[col])headRow.children[col].classList.add('kb-num');
+      });
     });
   }
 
