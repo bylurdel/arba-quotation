@@ -3881,6 +3881,7 @@ function renderSeasonAccommodationOptions(){
 
 // V85: hotel picker (plain script) drives the accommodation season profile.
 window.renderSeasonAccommodationOptions=renderSeasonAccommodationOptions;
+window.__eng={n:(...a)=>n(...a),rate:(...a)=>rate(...a),rateTierCount:(...a)=>rateTierCount(...a)};
 window.selectedSeasonAccommodation=selectedSeasonAccommodation;
 
 function recurringTemplateRangesForTrip(template,start,end){
@@ -4518,7 +4519,7 @@ function calculateBookingFees(paid){
   const late=lateWaived?0:lateBase;
 
   const lastRule=findLastMinuteRule(paid);
-  const lastAutoApplicable=!!(lastRule&&C.lastDays&&daysLeft!==null&&daysLeft<C.lastDays);
+  const lastAutoApplicable=!!(lastRule&&C.lastDays&&daysLeft!==null&&daysLeft>=0&&daysLeft<C.lastDays); // V85: not for past dates
   const lastBase=manualLast || (lastAutoApplicable?lastRule.amt:0);
   const lastWaived=!!(FEE_WAIVER.last&&lastBase);
   const last=lastWaived?0:lastBase;
@@ -5330,6 +5331,8 @@ function appliedYearSurcharge(){
  if(window.SURCHARGE_OFF&&window.SURCHARGE_OFF.year)return 0; // V85: switched off in the form
  let manual=n('yearO');
  if(manual)return manual;
+ // V85: catalog first, then KB (old built-in list not used for Catalog PT packages).
+ if(window.catSurchYear){const v=window.catSurchYear();if(v!==null)return v;}
  let db=cheat2027Surcharge();
  if(db)return db;
  let d=new Date(($('start').value||'2000-01-01')+'T00:00:00');
@@ -5635,6 +5638,8 @@ function calculateSeasonSurcharge(){
  if(!start||!end)return out;
  // V85: travel surcharge switched off in the form (already included in the price).
  if(window.SURCHARGE_OFF&&window.SURCHARGE_OFF.season)return out;
+ // V85: catalog-first surcharges for packages picked from Catalog PT.
+ if(!n('peakO')&&window.catSurchSeason){const cat=window.catSurchSeason();if(cat)return cat;}
 
  let manual=n('peakO');
  let row=matchDateSurchargeRow();
@@ -8408,7 +8413,8 @@ function buildWhatsAppSummary(){
   });
 
   if(year&&paid){
-    addonLines.push(`🔹 Travel date surcharge: ${waMoney(year)}/pax × ${paid} pax = ${waMoney(year*paid)}`);
+    const yu=C.isHoneymoonPackage?'couple':'pax';
+    addonLines.push(`🔹 Travel date surcharge: ${waMoney(year)}/${yu} × ${paid} ${yu} = ${waMoney(year*paid)}`);
   }
 
   if(last&&paid){
@@ -8897,6 +8903,7 @@ addRate();calc();
     list.classList.add('hide');q.value=it.dest+(it.tier?' · '+it.tier:'')+' '+it.dur;
     const pdfUrl=BASE+it.href.replace(/\.html$/,'.pdf');
     window.__catHref=it.href;
+    if(window.C)C.catSurch=null;
     st.textContent='Sedang tarik catalog '+it.dest+' '+it.tier+'…';
     try{
       const r=await fetch(pdfUrl,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -8976,7 +8983,8 @@ addRate();calc();
       const upgrade=iUp>=0?parseRate(vals[iUp],'night'):null;
       const peak=iPeak>=0?parseRate(vals[iPeak],'night'):null;
       const sup=iSuper>=0?parseRate(vals[iSuper],'night'):null;
-      out.push({id:'hotel-'+i,tier,hotels,upgrade,peak,super:sup,hasPeakCol:iPeak>=0});
+      const cols=vals.map(v=>parseRate(v,'night'));
+      out.push({id:'hotel-'+i,tier,hotels,upgrade,peak,super:sup,hasPeakCol:iPeak>=0,cols});
     });
     return out;
   }
@@ -9002,10 +9010,12 @@ addRate();calc();
       let opts=parseHotelTable(doc);
       if(!opts.length)opts=parseHotelNote(doc.body.textContent);
       C.hotelOptions=opts;
-    }catch(err){console.error('HOTEL TABLE ERROR:',err);}
+      window.__catDoc=doc;
+    }catch(err){console.error('HOTEL TABLE ERROR:',err);window.__catDoc=null;}
     renderHotelOptions();
     const def=C.hotelOptions.find(o=>!o.upgrade)||C.hotelOptions[0]||null;
     applyHotel(def?def.id:null);
+    if(window.__catDoc&&window.loadCatalogSurcharges){try{await window.loadCatalogSurcharges(window.__catDoc,(document.getElementById('pkg')||{}).value||'');}catch(err){console.error('CATALOG SURCHARGE ERROR:',err);}}
     if(!C.hotelOptions.length)st.textContent='Catalog ini tiada pilihan upgrade hotel.';
   };
 
@@ -9160,6 +9170,7 @@ addRate();calc();
     }
     return best;
   }
+  window.kbGuessSlug=()=>guessDest();
   function autoSelect(){const g=guessDest();if(g&&g!==current){$('kbDest').value=g;loadDest(g);}}
 
   function sanitize(html){
@@ -9842,6 +9853,277 @@ html body.theme-v41 #quotationWorkspace .surch-row{justify-content:flex-start}
     },0));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+/* V85: Catalog-first surcharges.
+   When a package is picked from Catalog PT, peak/season, travel-date and last-minute surcharges come from
+   the catalog page itself. If the catalog has no travel-date or last-minute rule, the PT KB House page is used.
+   The generator's old built-in surcharge list is no longer used for these packages. */
+(function(){
+  const KB='https://prod-at22.github.io/pt-kb-house/';
+  const clean=x=>String(x||'').replace(/\s+/g,' ').trim();
+  // Cell text with a space at every line break / element boundary ("2026<br>28 Aug" must not become "202628 Aug").
+  const cellText=el=>{const parts=[];(function walk(n){n.childNodes.forEach(c=>{if(c.nodeType===3)parts.push(c.nodeValue);else if(c.nodeType===1){if(c.tagName==='BR')parts.push(' ');else{parts.push(' ');walk(c);parts.push(' ');}}});})(el);return clean(parts.join(''));};
+  const money=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
+  const MON={jan:0,january:0,januari:0,feb:1,february:1,februari:1,mar:2,march:2,mac:2,apr:3,april:3,may:4,mei:4,jun:5,june:5,jul:6,july:6,julai:6,aug:7,august:7,ogos:7,sep:8,sept:8,september:8,oct:9,october:9,oktober:9,nov:10,november:10,dec:11,december:11,disember:11};
+  const M='(Jan(?:uary|uari)?|Feb(?:ruary|ruari)?|Mac|Mar(?:ch)?|Apr(?:il)?|May|Mei|Jun(?:e)?|Jul(?:y|ai)?|Aug(?:ust)?|Ogos|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Oktober|Nov(?:ember)?|Dec(?:ember)?|Disember)';
+  const mi=m=>MON[String(m).toLowerCase()];
+  const D=(y,m,d)=>new Date(y,m,d);
+
+  /* ---------- date ranges ---------- */
+  // Returns [{s,e}] (absolute) or [{rec:true,sm,sd,em,ed}] (every year). ctxYear = year named in the row label, if any.
+  function parseRanges(text,ctxYear){
+    let t=' '+String(text||'').replace(/[–—]/g,'-').replace(/\(([^)0-9]*)\)/g,' ').replace(/\s+/g,' ')+' ';
+    const out=[];
+    const add=(sy,sm,sd,ey,em,ed)=>{
+      if(sm===undefined||em===undefined)return;
+      if(sy==null&&ey==null){out.push({rec:true,sm,sd,em,ed});return;}
+      if(sy==null)sy=(sm>em)?ey-1:ey;
+      if(ey==null)ey=(em<sm)?sy+1:sy;
+      out.push({s:D(sy,sm,sd),e:D(ey,em,ed)});
+    };
+    const Y='(20\\d\\d)';
+    const pats=[
+      [new RegExp(`(\\d{1,2})\\s+${M}\\s+${Y}\\s*-\\s*(\\d{1,2})\\s+${M}\\s+${Y}`,'gi'),m=>add(+m[3],mi(m[2]),+m[1],+m[6],mi(m[5]),+m[4])],
+      [new RegExp(`(\\d{1,2})\\s+${M}\\s*-\\s*(\\d{1,2})\\s+${M}\\s+${Y}`,'gi'),m=>add(null,mi(m[2]),+m[1],+m[5],mi(m[4]),+m[3])],
+      [new RegExp(`(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+${M}\\s+${Y}`,'gi'),m=>add(+m[4],mi(m[3]),+m[1],+m[4],mi(m[3]),+m[2])],
+      [new RegExp(`(\\d{1,2})\\s+${M}\\s*-\\s*(\\d{1,2})\\s+${M}(?!\\s+20\\d\\d)`,'gi'),m=>ctxYear?add(null,mi(m[2]),+m[1],(mi(m[4])<mi(m[2]))?ctxYear+1:ctxYear,mi(m[4]),+m[3]):add(null,mi(m[2]),+m[1],null,mi(m[4]),+m[3])],
+      [new RegExp(`(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+${M}(?!\\s+20\\d\\d)`,'gi'),m=>ctxYear?add(ctxYear,mi(m[3]),+m[1],ctxYear,mi(m[3]),+m[2]):add(null,mi(m[3]),+m[1],null,mi(m[3]),+m[2])],
+      [new RegExp(`(\\d{1,2})\\s+${M}\\s+${Y}`,'gi'),m=>add(+m[3],mi(m[2]),+m[1],+m[3],mi(m[2]),+m[1])],
+      [new RegExp(`(?:^|[^\\d])(\\d{1,2})\\s+${M}(?!\\s+20\\d\\d)`,'gi'),m=>ctxYear?add(ctxYear,mi(m[2]),+m[1],ctxYear,mi(m[2]),+m[1]):add(null,mi(m[2]),+m[1],null,mi(m[2]),+m[1])]
+    ];
+    for(const [re,fn] of pats){
+      t=t.replace(re,(...a)=>{fn(a);return ' # ';});
+    }
+    // Month ranges: "January - June 2027", "December until February", "January - June" (year from label)
+    t=t.replace(new RegExp(`${M}\\s*(?:-|until|to|hingga)\\s*${M}(?:\\s+${Y})?`,'gi'),(...a)=>{
+      const sm=mi(a[1]),em=mi(a[2]);const y=a[3]?+a[3]:ctxYear;
+      if(y){const sy=em<sm?y-1:y;out.push({s:D(sy,sm,1),e:D(y,em+1,0)});}
+      else out.push({rec:true,sm,sd:1,em,ed:new Date(2001,em+1,0).getDate()});
+      return ' # ';
+    });
+    // "Whole July & August"
+    if(!out.length&&/whole|sepanjang|entire/i.test(t)){
+      [...t.matchAll(new RegExp(M,'gi'))].forEach(m=>{const k=mi(m[1]);out.push(ctxYear?{s:D(ctxYear,k,1),e:D(ctxYear,k+1,0)}:{rec:true,sm:k,sd:1,em:k,ed:new Date(2001,k+1,0).getDate()});});
+    }
+    return out;
+  }
+  function inRange(d,r){
+    if(!r.rec)return d>=r.s&&d<=r.e;
+    const md=d.getMonth()*100+d.getDate(),a=r.sm*100+r.sd,b=r.em*100+r.ed;
+    return a<=b?(md>=a&&md<=b):(md>=a||md<=b);
+  }
+  const yearOf=t=>{const m=String(t).match(/\b(20\d\d)\b/);return m?+m[1]:null;};
+
+  /* ---------- charge text ---------- */
+  function parseCharge(t){
+    t=clean(t);
+    if(!t||t==='-')return {type:'none'};
+    if(/no\s+additional/i.test(t))return {type:'none'};
+    if(/upon\s+request/i.test(t))return {type:'request'};
+    let m=t.match(/(\d+(?:\.\d+)?)\s*%/);if(m)return {type:'percent',pct:+m[1]};
+    m=t.match(/RM\s*([\d,]+(?:\.\d+)?)\s*(?:\/|per)\s*(pax|person|orang)\s*(?:\/|per)\s*(night|malam)/i);if(m)return {type:'pax_night',amount:money(m[1])};
+    m=t.match(/RM\s*([\d,]+(?:\.\d+)?)\s*(?:\/|per)\s*(couple)\s*(?:\/|per)\s*(night|malam)/i);if(m)return {type:'couple_night',amount:money(m[1])};
+    m=t.match(/RM\s*([\d,]+(?:\.\d+)?)\s*(?:\/|per)?\s*(pax|person|orang)/i);if(m)return {type:'pax_flat',amount:money(m[1])};
+    if(/peak\s*season|refer\s+to\s+peak|accommodation\s+table/i.test(t))return {type:'accom'};
+    return {type:'unknown',raw:t};
+  }
+  function parseLastMinute(text){
+    const t=clean(text).replace(/[–—]/g,'-');
+    const rules=[];
+    const re=/(\d+)\s*(?:-\s*(\d+))?\s*pax\s*(&\s*above|and\s+above|ke\s+atas|\+)?\s*:?\s*(?:additional\s*)?RM\s*([\d,]+)\s*(?:per\s*(person|pax|group|orang))?/gi;
+    let m;while((m=re.exec(t))){
+      const min=+m[1],max=m[3]?Infinity:(m[2]?+m[2]:min);
+      rules.push({min,max,amt:money(m[4]),group:/group/i.test(m[5]||'')});
+    }
+    if(!rules.length)return null;
+    let days=21;const w=t.match(/(\d+)\s*weeks?/i),dd=t.match(/(\d+)\s*days?/i);
+    if(w)days=+w[1]*7;else if(dd)days=+dd[1];
+    rules.sort((a,b)=>a.min-b.min);
+    // Last tier without "& above" still covers bigger groups (catalog lists 2 pax / 3 pax & above).
+    if(rules.length&&rules[rules.length-1].max!==Infinity&&rules[rules.length-1].min===rules[rules.length-1].max&&rules.length>1){}
+    return {days,rules};
+  }
+
+  /* ---------- catalog page ---------- */
+  function parseCatalogDoc(doc){
+    const res={seasons:[],travel:[],last:null,blockouts:[],requests:[],accomCols:[]};
+    const tables=[...doc.querySelectorAll('table')];
+    // Season table(s)
+    tables.filter(tb=>/seasons/.test(tb.className)||(()=>{const h=tb.querySelector('tr');return h&&/^\s*season/i.test(h.textContent);})()).forEach(tb=>{
+      const rows=[...tb.querySelectorAll('tr')];const head=[...rows[0].children].map(c=>clean(c.textContent).toLowerCase());
+      const datesOnly=head.length<3;
+      let lmText='';
+      rows.slice(1).forEach(tr=>{
+        const c=[...tr.children].map(x=>cellText(x));
+        const label=c[0]||'',dates=c[1]||'',charge=c[2]||'';
+        const all=label+' '+dates+' '+charge;
+        if(/last\s*minute/i.test(all)){lmText+=' '+all;return;}
+        const ctxYear=yearOf(label);
+        if(/travel\s*date/i.test(all)){
+          const ranges=parseRanges(label+' '+dates,yearOf(all));
+          const ch=parseCharge(charge);
+          if(ranges.length&&(ch.type==='pax_flat'||ch.type==='pax_night'))res.travel.push({label:'Travel date surcharge',ranges,charge:ch,src:'catalog'});
+          return;
+        }
+        if(/block\s*out|black\s*out/i.test(charge)&&!/peak/i.test(charge)||/block\s*out|black\s*out/i.test(label)){
+          res.blockouts.push({label:(label.replace(/^block\s*out\s*[:—-]?\s*/i,'').replace(/^\(.*\)$/,'')||'Blockout'),ranges:parseRanges(dates+' '+(/block/i.test(label)?'':''),ctxYear)});return;
+        }
+        const extraBlock=charge.match(/block\s*out\s+(.+)$/i);
+        if(extraBlock)res.blockouts.push({label,ranges:parseRanges(extraBlock[1],ctxYear)});
+        const ch=datesOnly?{type:'accom'}:parseCharge(charge.replace(/block\s*out.*$/i,''));
+        if(ch.type==='none')return;
+        const ranges=parseRanges(dates,ctxYear);
+        if(!ranges.length)return;
+        if(ch.type==='request'){res.requests.push({label,ranges});return;}
+        res.seasons.push({label:label.replace(/\s*20\d\d$/,''),level:/super/i.test(label)?'super':'peak',ranges,charge:ch});
+      });
+      if(lmText)res.last=parseLastMinute(lmText);
+    });
+    // Dates written in the accommodation table header ("Peak Season Surcharge 19 - 28 March 2026 …")
+    const acc=tables.find(tb=>{const h=tb.querySelector('tr');return h&&/^\s*accommodation/i.test(h.textContent);});
+    if(acc){
+      const heads=[...acc.querySelector('tr').children].map(c=>cellText(c));
+      heads.slice(1).forEach((h,i)=>{
+        if(!/peak|season/i.test(h))return;
+        const ranges=parseRanges(h.replace(/peak\s*season\s*surcharge/i,''),null);
+        if(ranges.length)res.seasons.push({label:'Peak Season',level:/super/i.test(h)?'super':'peak',ranges,charge:{type:'accom',col:i}});
+      });
+    }
+    // Late booking & last-minute sentences anywhere on the page (fallback inside the catalog itself)
+    if(!res.last){const txt=clean(doc.body.textContent);const lm=txt.match(/last\s*minute[^.]{0,300}/i);if(lm){const p=parseLastMinute(lm[0]);if(p)res.last=p;}}
+    return res;
+  }
+
+  /* ---------- KB fallback (travel date + last minute only) ---------- */
+  function pickVariantCol(heads,pkgName){
+    const n=String(pkgName||'').toLowerCase().replace(/\bhny\b/g,'honeymoon');
+    let best=-1,score=-1;
+    heads.forEach((h,i)=>{
+      const t=h.toLowerCase().replace(/\bhny\b/g,'honeymoon');let s=0;
+      ['premium','standard','basic','honeymoon','apartment'].forEach(w=>{const a=t.includes(w),b=n.includes(w);if(a&&b)s+=2;if(a&&!b)s-=1;});
+      if(s>score){score=s;best=i;}
+    });
+    return best;
+  }
+  async function kbFallback(res,pkgName){
+    const needTravel=!res.travel.length,needLast=!res.last;
+    if(!needTravel&&!needLast)return;
+    const slug=window.kbGuessSlug&&window.kbGuessSlug(); if(!slug)return;
+    try{
+      const r=await fetch(KB+slug+'/',{cache:'no-cache'}); if(!r.ok)return;
+      const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+      const data=JSON.parse(doc.getElementById('kbdata').textContent);
+      const html=(data.blocks&&data.blocks.surcharge)||data.SURCHARGE_HTML||'';
+      if(!html)return;
+      const box=new DOMParser().parseFromString('<div>'+html+'</div>','text/html').body.firstChild;
+      if(needTravel){
+        box.querySelectorAll('tr').forEach(tr=>{
+          const txt=cellText(tr);
+          if(!/travel\s*date/i.test(txt)||!/RM/i.test(txt))return;
+          const tb=tr.closest('table');const heads=[...(tb.querySelector('thead tr')||tb.querySelector('tr')).children].map(x=>cellText(x));
+          let ctx=txt;const blk=tb.closest('div');const h=blk&&blk.querySelector('h3,h4');if(h)ctx=cellText(h)+' '+txt;
+          const ranges=parseRanges(ctx,yearOf(ctx));if(!ranges.length)return;
+          const cells=[...tr.children];const priceIdx=cells.map((c,i)=>/RM/.test(c.textContent)?i:-1).filter(i=>i>=0);
+          const col=priceIdx.length>1?(priceIdx.includes(pickVariantCol(heads,pkgName))?pickVariantCol(heads,pkgName):priceIdx[0]):priceIdx[0];
+          if(col==null||col<0||!cells[col])return;
+          const ch=parseCharge(cellText(cells[col]));
+          if(!res.travel.length&&(ch.type==='pax_flat'||ch.type==='pax_night'))res.travel.push({label:'Travel date surcharge',ranges,charge:ch,src:'kb'});
+        });
+      }
+      if(needLast){const lm=clean(box.textContent).match(/last\s*minute.{0,300}/i);if(lm){const p=parseLastMinute(lm[0]);if(p){p.src='kb';res.last=p;}}}
+      res.kbSlug=slug;
+    }catch(err){console.error('KB SURCHARGE FALLBACK ERROR:',err);}
+  }
+
+  /* ---------- calculations used by the engine ---------- */
+  const tripDates=()=>{const s=document.getElementById('start').value,e=document.getElementById('end').value;if(!s||!e)return null;return {s:new Date(s+'T00:00:00'),e:new Date(e+'T00:00:00')};};
+  function nightsIn(ranges,trip){let n=0;for(let d=new Date(trip.s);d<trip.e;d.setDate(d.getDate()+1))if(ranges.some(r=>inRange(d,r)))n++;return n;}
+  const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+  // Travel-date surcharge per pax (null = not a catalog package → engine decides).
+  window.catSurchYear=function(){
+    const cs=C.catSurch;if(!cs)return null;
+    const trip=tripDates();if(!trip)return 0;
+    let total=0;
+    cs.travel.forEach(t=>{
+      if(t.charge.type==='pax_flat'){if(t.ranges.some(r=>inRange(trip.s,r)))total+=t.charge.amount;}
+      else if(t.charge.type==='pax_night'){total+=t.charge.amount*nightsIn(t.ranges,trip);}
+    });
+    return total*(C.isHoneymoonPackage?2:1);
+  };
+
+  // Season surcharge in the engine's own result shape (null = let the engine handle it).
+  window.catSurchSeason=function(){
+    const cs=C.catSurch;if(!cs)return null;
+    const out={perPax:0,perBooking:0,adultPerPax:0,cwbPerPax:0,cnbPerPax:0,lines:[],warnings:[],row:null,peakNights:0,superNights:0,highNights:0,accommodation:(C.hotelSel&&C.hotelSel.tier)||null};
+    const trip=tripDates();if(!trip)return out;
+    const hm=C.isHoneymoonPackage?2:1;
+    const hotel=C.hotelSel;
+    const hotelRate=(level,col)=>{
+      if(!hotel)return 0;
+      let r=null;
+      if(col!=null&&hotel.cols)r=hotel.cols[col];
+      if(!r)r=level==='super'?(hotel.super||hotel.peak):hotel.peak;
+      if(!r)return 0;
+      return r.basis==='couple'?(C.isHoneymoonPackage?r.amount:r.amount/2):r.amount*hm;
+    };
+    let bestPct=null;
+    cs.seasons.forEach(s=>{
+      const nights=nightsIn(s.ranges,trip);if(!nights)return;
+      const ch=s.charge;
+      if(s.level==='super')out.superNights+=nights;else out.peakNights+=nights;
+      if(ch.type==='percent'){if(!bestPct||ch.pct>bestPct.pct)bestPct={pct:ch.pct,label:s.label,level:s.level};return;}
+      let rate=0,flat=false;
+      if(ch.type==='pax_night')rate=ch.amount*hm;
+      else if(ch.type==='couple_night')rate=C.isHoneymoonPackage?ch.amount:ch.amount/2;
+      else if(ch.type==='pax_flat'){rate=ch.amount*hm;flat=true;}
+      else if(ch.type==='accom')rate=hotelRate(s.level,ch.col);
+      else{out.warnings.push(`⚠️ ${s.label}: semak surcharge dalam catalog.`);return;}
+      if(!rate)return;
+      const amount=flat?rate:rate*nights;
+      out.perPax+=amount;
+      out.lines.push(flat?{level:s.level,label:s.label,basis:'pax',rate:0,nights:0,amount:rate,flat:true}:{level:s.level,label:s.label,basis:'pax',rate,nights,amount});
+    });
+    if(bestPct){
+      const E=window.__eng;const ap=E.n('ap'),paid=ap+E.n('wp')+E.n('cp');const R=E.rate(E.rateTierCount(ap,paid));
+      if(R){
+        const f=bestPct.pct/100;
+        out.adultPerPax=(+R.adult||0)*f;out.cwbPerPax=(+R.cwb||0)*f;out.cnbPerPax=(+R.cnb||0)*f;
+        out.lines.push({type:'pax_percent',level:bestPct.level,label:bestPct.label,basis:'pax',percent:bestPct.pct,adultAmount:out.adultPerPax,cwbAmount:out.cwbPerPax,cnbAmount:out.cnbPerPax,amount:0,nights:0,flat:true});
+      }
+    }
+    cs.blockouts.forEach(b=>{if(nightsIn(b.ranges,trip)||b.ranges.some(r=>inRange(trip.e,r)))out.warnings.push(`⛔ ${b.label}: tarikh blockout — semak availability.`);});
+    cs.requests.forEach(b=>{if(nightsIn(b.ranges,trip))out.warnings.push(`⚠️ ${b.label}: harga upon request — semak dengan operator.`);});
+    window.__catSurchWarnings=out.warnings.slice();
+    return out;
+  };
+
+  // Called by the catalog picker with the catalog page document.
+  window.loadCatalogSurcharges=async function(doc,pkgName){
+    const res=parseCatalogDoc(doc);
+    C.catSurch=res;
+    const applyLast=()=>{
+      if(res.last&&res.last.rules.length){
+        C.lastDays=res.last.days;
+        C.last=res.last.rules.map(r=>{
+          const o={min:r.min,max:r.max,basis:'pax',raw:'catalog'};
+          Object.defineProperty(o,'amt',{enumerable:true,get(){if(!r.group)return r.amt;const paid=(+document.getElementById('ap').value||0)+(+document.getElementById('wp').value||0)+(+document.getElementById('cp').value||0);return paid?Math.round(r.amt/paid*100)/100:r.amt;}});
+          return o;
+        });
+      }else{C.last=[];C.lastDays=0;}
+    };
+    applyLast();
+    if(typeof calc==='function')calc();
+    await kbFallback(res,pkgName);
+    applyLast();
+    if(typeof calc==='function')calc();
+    return res;
+  };
+  // Manual PDF upload: back to the generator's own rules.
+  document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('pdf');if(f)f.addEventListener('change',()=>{C.catSurch=null;window.__catHref=null;});});
+  window.__catSurchParse=parseCatalogDoc;window.__catSurchRanges=parseRanges;
 })();
 </script>
 </body></html>
