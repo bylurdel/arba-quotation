@@ -2294,6 +2294,13 @@ html body.theme-v41 .kbc-search input.kbc-input:focus{background:#fff !important
   </div>
 </div>
 
+<div class="sec">Travel Surcharges</div>
+<div class="surch-list">
+  <div class="toggle surch-row"><input id="incSeason" type="checkbox" checked><label for="incSeason">Peak / Super Peak Season surcharge</label><span class="surch-note" id="incSeasonNote"></span></div>
+  <div class="toggle surch-row"><input id="incYear" type="checkbox" checked><label for="incYear">Travel date surcharge</label><span class="surch-note" id="incYearNote"></span></div>
+</div>
+<div class="note surch-help">Tutup suis kalau surcharge dah termasuk dalam harga. Dia akan dibuang terus dari quotation (tanpa baris "Waived").</div>
+
 <div class="sec">Auto Booking Surcharges</div>
 <div class="fee-grid">
   <div class="fee-card">
@@ -5320,6 +5327,7 @@ function cheat2027Surcharge(){
  return m?money(m[1]):0;
 }
 function appliedYearSurcharge(){
+ if(window.SURCHARGE_OFF&&window.SURCHARGE_OFF.year)return 0; // V85: switched off in the form
  let manual=n('yearO');
  if(manual)return manual;
  let db=cheat2027Surcharge();
@@ -5625,6 +5633,8 @@ function calculateSeasonSurcharge(){
  };
  let start=$('start').value,end=$('end').value;
  if(!start||!end)return out;
+ // V85: travel surcharge switched off in the form (already included in the price).
+ if(window.SURCHARGE_OFF&&window.SURCHARGE_OFF.season)return out;
 
  let manual=n('peakO');
  let row=matchDateSurchargeRow();
@@ -8306,6 +8316,7 @@ function buildWhatsAppSummary(){
   // ----------------------------------------------------------
   let packageTotal=0;
   let totalSaving=0;
+  const discRows=[]; // V85: per-category price after discount
 
   function addBaseLine(label,pax,base){
     if(!pax)return;
@@ -8320,10 +8331,9 @@ function buildWhatsAppSummary(){
     packageTotal+=subtotal;
     x.push(`${label} ${waMoney(base)}/${unit} × ${pax} ${unit} = ${waMoney(subtotal)}`);
 
-    if(label!=='Infant'){
-      const saving=Math.min(disc,base);
-      totalSaving+=saving*pax;
-    }
+    const saving=label!=='Infant'?Math.min(disc,base):0;
+    totalSaving+=saving*pax;
+    discRows.push({label,pax,unit,after:base-saving});
   }
 
   if(R){
@@ -8338,6 +8348,14 @@ function buildWhatsAppSummary(){
   }
 
   x.push('',`*Package Total: ${waMoney(packageTotal)}*`);
+
+  // V85: show the discounted package price per category instead of a separate Discount block.
+  if(totalSaving){
+    const du=C.isHoneymoonPackage?'couple':'pax';
+    x.push('',`*Price After Discount ${waMoney(disc)}/${du}*`);
+    discRows.forEach(r=>x.push(r.after?`${r.label} ${waMoney(r.after)}/${r.unit} × ${r.pax} ${r.unit} = ${waMoney(r.after*r.pax)}`:`${r.label} FOC × ${r.pax}`));
+    x.push('',`*Total price after discount: ${waMoney(packageTotal-totalSaving)}*`);
+  }
 
   // ----------------------------------------------------------
   // Add-ons / surcharges
@@ -8474,35 +8492,8 @@ function buildWhatsAppSummary(){
     if(addonTotal)x.push('',`*Add-on Total: ${addonTotal<0?'-':''}${waMoney(Math.abs(addonTotal))}*`);
   }
 
-  x.push('',`*Total Before Discount: ${waMoney(totalBeforeDiscount)}*`);
-
-  if(totalSaving){
-    x.push('',`*Discount:*`);
-
-    // Use the very clean screenshot-style formula whenever the same
-    // discount applies to all pax.
-    if(disc&&totalSaving===disc*paid){
-      const discountUnit=C.isHoneymoonPackage?'couple':'pax';
-      x.push(`${waMoney(disc)}/${discountUnit} × ${paid} ${discountUnit} = ${waMoney(totalSaving)}`);
-    }else{
-      if(C.isHoneymoonPackage && R && ap){
-        const s=Math.min(disc,R.adult);
-        if(s)x.push(`Couple: ${waMoney(s)}/couple × ${ap} couple = ${waMoney(s*ap)}`);
-      }else if(R&&ap){
-        const s=Math.min(disc,R.adult);
-        if(s)x.push(`Adult: ${waMoney(s)}/pax × ${ap} = ${waMoney(s*ap)}`);
-      }
-      if(!C.isHoneymoonPackage&&R&&wp&&R.cwb){
-        const s=Math.min(disc,R.cwb);
-        if(s)x.push(`CWB: ${waMoney(s)}/pax × ${wp} = ${waMoney(s*wp)}`);
-      }
-      if(!C.isHoneymoonPackage&&R&&cp&&R.cnb){
-        const s=Math.min(disc,R.cnb);
-        if(s)x.push(`CNB: ${waMoney(s)}/pax × ${cp} = ${waMoney(s*cp)}`);
-      }
-      x.push(`Total Discount: ${waMoney(totalSaving)}`);
-    }
-  }
+  // V85: discount is shown as 'Price After Discount' right after the package price.
+  window.__surchDetected={season:(season.lines||[]).length>0,year:!!year};
 
   x.push('',`✅ *Final Total: ${waMoney(numericGrand)}*`);
 
@@ -8564,7 +8555,7 @@ function buildWhatsAppSummary(){
 
   // V85: a divider line between the main sections of the quote.
   const WA_SEP='▁▁▁▁▁▁▁▁▁▁';
-  const isSection=l=>/^\*(Package Price:|✈️ Flight|Add-on:|Total Before Discount|Itinerary:|Inclusions:|Exclusions:)/.test(l)||/^📌 PAYMENT INFO/.test(l);
+  const isSection=l=>/^\*(Package Price:|Price After Discount|✈️ Flight|Add-on:|Itinerary:|Inclusions:|Exclusions:)/.test(l)||/^✅ \*Final Total/.test(l)||/^📌 PAYMENT INFO/.test(l);
   const y=[];
   x.forEach((l,i)=>{
     if(i>0&&isSection(l)){
@@ -9805,6 +9796,50 @@ html body.theme-v41 #quotationWorkspace .wa-actions button{height:38px}
     // Action bar: lift out of the last card so it can stick to the bottom of the form column.
     const bar=ws.querySelector('.action-bar');const left=ws.querySelector('.left');
     if(bar&&left){bar.classList.add('qc-actions');left.appendChild(bar);}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style id="v85-surch">
+.surch-list{display:flex;flex-direction:column;gap:6px}
+html body.theme-v41 #quotationWorkspace .surch-row{justify-content:flex-start}
+.surch-row .surch-note{margin-left:auto;font-size:11.5px;color:#6b7280;white-space:nowrap}
+.surch-row .surch-note.on{color:#15803d}
+.surch-row .surch-note.off{color:#b91c1c}
+.surch-help{margin-top:6px !important}
+@media (max-width:620px){.surch-row{flex-wrap:wrap}.surch-row .surch-note{margin-left:42px;width:100%}}
+</style>
+<script>
+/* V85: switch auto travel surcharges on/off (off = already included in the price, removed silently). */
+(function(){
+  window.SURCHARGE_OFF=window.SURCHARGE_OFF||{season:false,year:false};
+  const map={season:'incSeason',year:'incYear'};
+  function notes(){
+    const det=window.__surchDetected||{};
+    for(const [k,id] of Object.entries(map)){
+      const el=document.getElementById(id+'Note'); if(!el)continue;
+      const off=!!window.SURCHARGE_OFF[k];
+      if(off){el.textContent='Dibuang dari quotation';el.className='surch-note off';}
+      else if(det[k]){el.textContent='Ada · masuk quotation';el.className='surch-note on';}
+      else{el.textContent='Tiada untuk tarikh ini';el.className='surch-note';}
+    }
+  }
+  function init(){
+    for(const [k,id] of Object.entries(map)){
+      const cb=document.getElementById(id); if(!cb)continue;
+      cb.addEventListener('change',()=>{window.SURCHARGE_OFF[k]=!cb.checked;if(typeof calc==='function')calc();});
+    }
+    window.addEventListener('load',()=>setTimeout(()=>{
+      if(typeof window.calc==='function'&&!window.__surchHooked){
+        window.__surchHooked=true;const o=window.calc;
+        window.calc=function(){const r=o.apply(this,arguments);notes();return r;};
+      }
+      if(typeof window.resetForm==='function'&&!window.__surchResetHooked){
+        window.__surchResetHooked=true;const o2=window.resetForm;
+        window.resetForm=function(){window.SURCHARGE_OFF={season:false,year:false};for(const id of Object.values(map)){const cb=document.getElementById(id);if(cb)cb.checked=true;}return o2.apply(this,arguments);};
+      }
+      notes();
+    },0));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
