@@ -5639,7 +5639,7 @@ function calculateSeasonSurcharge(){
  // V85: travel surcharge switched off in the form (already included in the price).
  if(window.SURCHARGE_OFF&&window.SURCHARGE_OFF.season)return out;
  // V85: catalog-first surcharges for packages picked from Catalog PT.
- if(!n('peakO')&&window.catSurchSeason){const cat=window.catSurchSeason();if(cat)return cat;}
+ if(window.catSurchSeason){const cat=window.catSurchSeason();if(cat)return cat;}
 
  let manual=n('peakO');
  let row=matchDateSurchargeRow();
@@ -10060,6 +10060,17 @@ html body.theme-v41 #quotationWorkspace .surch-row{justify-content:flex-start}
     const out={perPax:0,perBooking:0,adultPerPax:0,cwbPerPax:0,cnbPerPax:0,lines:[],warnings:[],row:null,peakNights:0,superNights:0,highNights:0,accommodation:(C.hotelSel&&C.hotelSel.tier)||null};
     const trip=tripDates();if(!trip)return out;
     const hm=C.isHoneymoonPackage?2:1;
+    // Manual "Peak RM/Pax/Night": catalog peak nights if any, otherwise every night of the trip.
+    const manual=window.__eng?window.__eng.n('peakO'):0;
+    if(manual){
+      const allRanges=cs.seasons.flatMap(s=>s.ranges);
+      let nights=allRanges.length?nightsIn(allRanges,trip):0;
+      const label=nights?'Peak Season':'Peak Season (manual)';
+      if(!nights)nights=Math.max(0,Math.round((trip.e-trip.s)/86400000));
+      if(nights){const r=manual*hm;out.perPax=r*nights;out.peakNights=nights;out.lines.push({level:'peak',label,basis:'pax',rate:r,nights,amount:r*nights});}
+      cs.blockouts.forEach(b=>{if(nightsIn(b.ranges,trip))out.warnings.push(`⛔ ${b.label}: tarikh blockout — semak availability.`);});
+      return out;
+    }
     const hotel=C.hotelSel;
     const hotelRate=(level,col)=>{
       if(!hotel)return 0;
