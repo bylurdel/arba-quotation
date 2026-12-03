@@ -2233,7 +2233,7 @@ html body.theme-v41 .kbc-search input.kbc-input:focus{background:#fff !important
 <div><label>Tarikh Tamat</label><input id="end" type="date"></div>
 </div>
 <div class="note">Destination akan diisi automatik berdasarkan nama pakej yang dikesan daripada catalog PDF. Tarikh Tamat akan auto-fill berdasarkan duration pakej selepas Tarikh Mula dipilih, kemudian peak/super peak surcharge akan dikira semula secara automatik. No. telefon dan email adalah optional. Bahagian advanced seperti Manual Override kini disorok dahulu dan hanya akan keluar apabila diklik.</div>
-<div class="sec">Pax</div><div class="fields3"><div><label>Adult</label><input id="ap" type="number" value="0"></div><div><label>Child With Bed</label><input id="wp" type="number" value="0"></div><div><label>Child No Bed</label><input id="cp" type="number" value="0"></div><div><label>Infant</label><input id="ip" type="number" value="0"></div><div><label>Infant Catalog Rate</label><input id="ir" type="number" value="0"></div><div><label>Discount / Pax</label><input id="disc" type="number" value="200"></div></div><div id="selectedRate" class="selectedrate">Masukkan jumlah pax selepas upload catalog untuk auto-pilih rate.</div>
+<div class="sec">Pax</div><div class="fields3"><div><label>Adult</label><input id="ap" type="number" value="0"></div><div><label>Child With Bed</label><input id="wp" type="number" value="0"></div><div><label>Child No Bed</label><input id="cp" type="number" value="0"></div><div><label>Infant</label><input id="ip" type="number" value="0"></div><div><label>Infant Catalog Rate</label><input id="ir" type="number" value="0"></div><div><label>Discount / Pax</label><input id="disc" type="number" value="200"><label class="disc-toggle" for="incDisc"><input id="incDisc" type="checkbox" checked> Apply discount</label></div></div><div id="selectedRate" class="selectedrate">Masukkan jumlah pax selepas upload catalog untuk auto-pilih rate.</div>
 <div class="sec">Hotel</div>
 <div id="hotelPicker">
   <div id="hotelOptions" class="hotel-options"><div class="note">Pilih catalog untuk lihat pilihan hotel.</div></div>
@@ -7903,7 +7903,7 @@ function fmt(v){return v?new Date(v+'T00:00:00').toLocaleDateString('ms-MY',{day
 
 function updatePrintQuote(){
   let ap=n('ap'),wp=n('wp'),cp=n('cp'),ip=n('ip');
-  let paid=ap+wp+cp,rateCount=rateTierCount(ap,paid),R=rate(rateCount),disc=n('disc');
+  let paid=ap+wp+cp,rateCount=rateTierCount(ap,paid),R=rate(rateCount),disc=(window.DISC_OFF?0:n('disc'));
   let season=calculateSeasonSurcharge();
   let year=appliedYearSurcharge();
   let fees=calculateBookingFees(paid),daysLeft=fees.daysLeft;
@@ -8066,7 +8066,7 @@ window.addEventListener('beforeprint',()=>{
 });
 
 window.calc=()=>{
-let ap=n('ap'),wp=n('wp'),cp=n('cp'),ip=n('ip'),paid=ap+wp+cp,rateCount=rateTierCount(ap,paid),R=rate(rateCount),disc=n('disc'),
+let ap=n('ap'),wp=n('wp'),cp=n('cp'),ip=n('ip'),paid=ap+wp+cp,rateCount=rateTierCount(ap,paid),R=rate(rateCount),disc=(window.DISC_OFF?0:n('disc')),
 season=calculateSeasonSurcharge(),
 year=appliedYearSurcharge();
 let fees=calculateBookingFees(paid);
@@ -8265,7 +8265,7 @@ function buildWhatsAppSummary(){
   const totalPax=paid+ip;
   const rateCount=rateTierCount(ap,paid);
   const R=rate(rateCount);
-  const disc=n('disc');
+  const disc=(window.DISC_OFF?0:n('disc'));
 
   let destination=$('destination').value.trim();
   if(!destination)destination=destinationFromPackage($('pkg').value||'-');
@@ -10135,6 +10135,29 @@ html body.theme-v41 #quotationWorkspace .surch-row{justify-content:flex-start}
   // Manual PDF upload: back to the generator's own rules.
   document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('pdf');if(f)f.addEventListener('change',()=>{C.catSurch=null;window.__catHref=null;});});
   window.__catSurchParse=parseCatalogDoc;window.__catSurchRanges=parseRanges;
+})();
+</script>
+<style id="v85-disc">
+html body .disc-toggle{display:flex !important;align-items:center;gap:6px;margin:6px 0 0 !important;font-size:12px !important;font-weight:500 !important;color:#374151;cursor:pointer;text-transform:none !important;letter-spacing:0 !important}
+html body .disc-toggle input{width:auto !important;margin:0 !important}
+html body input#disc.disc-off{opacity:.45;text-decoration:line-through}
+</style>
+<script>
+/* V85: switch the per-pax discount on/off (off = no discount anywhere in the quote). */
+(function(){
+  window.DISC_OFF=false;
+  function apply(){const cb=document.getElementById('incDisc'),d=document.getElementById('disc');if(!cb||!d)return;window.DISC_OFF=!cb.checked;d.disabled=!cb.checked;d.classList.toggle('disc-off',!cb.checked);}
+  function init(){
+    const cb=document.getElementById('incDisc');if(!cb)return;
+    cb.addEventListener('change',()=>{apply();if(typeof calc==='function')calc();});
+    window.addEventListener('load',()=>setTimeout(()=>{
+      if(typeof window.resetForm==='function'&&!window.__discResetHooked){
+        window.__discResetHooked=true;const o=window.resetForm;
+        window.resetForm=function(){cb.checked=true;apply();return o.apply(this,arguments);};
+      }
+    },0));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body></html>
