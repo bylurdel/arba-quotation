@@ -2227,12 +2227,12 @@ html body.theme-v41 .kbc-search input.kbc-input:focus{background:#fff !important
 <div><label>No. Telefon Customer (Optional)</label><input id="phone" type="tel" placeholder="Contoh: 012-345 6789"></div>
 <div><label>Email Customer (Optional)</label><input id="email" type="email" placeholder="Contoh: customer@email.com"></div>
 <div><label>Destination (Auto Detect)</label><input id="destination" placeholder="Auto detect dari catalog"></div>
-<div><label>Duration</label><input id="duration" placeholder="Contoh: 6D5N"></div>
+<div><label>Duration <a href="#" id="durAutoLink" class="hide" title="Kembali ke duration pakej asal" style="font-weight:600;font-size:11px;margin-left:6px;color:#c8102e;text-decoration:none">(diubah manual · ↺ auto)</a></label><input id="duration" placeholder="Contoh: 6D5N"></div>
 <div><label>Tarikh Quotation</label><input id="quoteDateDisplay" type="text" readonly></div>
 <div><label>Tarikh Mula</label><input id="start" type="date"></div>
 <div><label>Tarikh Tamat</label><input id="end" type="date"></div>
 </div>
-<div class="note">Destination akan diisi automatik berdasarkan nama pakej yang dikesan daripada catalog PDF. Tarikh Tamat akan auto-fill berdasarkan duration pakej selepas Tarikh Mula dipilih, kemudian peak/super peak surcharge akan dikira semula secara automatik. No. telefon dan email adalah optional. Bahagian advanced seperti Manual Override kini disorok dahulu dan hanya akan keluar apabila diklik.</div>
+<div class="note">Destination akan diisi automatik berdasarkan nama pakej yang dikesan daripada catalog PDF. Tarikh Tamat akan auto-fill berdasarkan duration pakej selepas Tarikh Mula dipilih (untuk trip custom yang tambah/kurang hari, ubah Duration atau Tarikh Tamat — yang satu lagi ikut sendiri), kemudian peak/super peak surcharge akan dikira semula secara automatik. No. telefon dan email adalah optional. Bahagian advanced seperti Manual Override kini disorok dahulu dan hanya akan keluar apabila diklik.</div>
 <div class="sec">Pax</div><div class="fields3"><div><label>Adult</label><input id="ap" type="number" value="0"></div><div><label>Child With Bed</label><input id="wp" type="number" value="0"></div><div><label>Child No Bed</label><input id="cp" type="number" value="0"></div><div><label>Infant</label><input id="ip" type="number" value="0"></div><div><label>Infant Catalog Rate</label><input id="ir" type="number" value="0"></div><div><label>Discount / Pax</label><input id="disc" type="number" value="200"><label class="disc-toggle" for="incDisc"><input id="incDisc" type="checkbox" checked> Apply discount</label></div></div><div id="selectedRate" class="selectedrate">Masukkan jumlah pax selepas upload catalog untuk auto-pilih rate.</div>
 <div class="sec">Hotel</div>
 <div id="hotelPicker">
@@ -4873,6 +4873,8 @@ if(fm){
 }
 
 // Duration from package title
+// A hand-typed Duration from the previous package must not become this package's base.
+if(window.__durManual){setDurManual(false);$('duration').value='';}
 let dur=($('pkg').value||'').match(/(\d+D\d+N)/i);
 if(dur&&!$('duration').value.trim())$('duration').value=dur[1].toUpperCase();
 
@@ -5058,7 +5060,28 @@ function packageDurationDays(){
   return 0;
 }
 
+// Customised trip (more/fewer days): Duration can be typed by hand, or set
+// by editing Tarikh Tamat. Duration is the single source: Tarikh Tamat =
+// Tarikh Mula + Duration days, so a custom length follows Tarikh Mula.
+// Cleared when another package is loaded, Reset, or "↺ auto".
+window.__durManual=null;
+function setDurManual(on){
+  window.__durManual=on?{pkg:$('pkg')?.value||''}:null;
+  const a=$('durAutoLink');if(a)a.classList.toggle('hide',!on);
+}
+function durManualActive(){
+  const m=window.__durManual;
+  if(m&&m.pkg!==($('pkg')?.value||''))setDurManual(false);
+  return !!window.__durManual;
+}
+function baseDurationText(){
+  const b=C.baseDuration||parseDurationParts($('pkg')?.value);
+  return b?b.text:'';
+}
 function autoFillEndDate(){
+  // Never overwrite Tarikh Tamat while the user is typing/picking in it
+  // (typing "26" passes through "02" first, which is before Tarikh Mula).
+  if($('end')&&document.activeElement===$('end'))return;
   const start=$('start')?.value;
   const days=packageDurationDays();
   if(!start||!days||!$('end'))return;
@@ -7072,6 +7095,14 @@ function syncCustomizedDuration(){
    if(defaultCount)base={days:defaultCount,nights:Math.max(0,defaultCount-1),text:`${defaultCount}D${Math.max(0,defaultCount-1)}N`};
  }
 
+ if(durManualActive()||document.activeElement===$('duration')){
+   const v=$('duration').value;
+   if($('customDurationPreview'))$('customDurationPreview').textContent=v||'-';
+   if($('customDurationSummary'))$('customDurationSummary').textContent=v||'-';
+   autoFillEndDate();
+   return;
+ }
+
  if(!base)return;
 
  const days=base.days+customCount;
@@ -8589,7 +8620,7 @@ window.resetForm=()=>{
   $('cust').value=''; $('phone').value=''; $('email').value='';
   $('destination').value=destinationFromPackage($('pkg').value||'');
   $('duration').value='';
-  $('start').value=''; $('end').value='';
+  $('start').value=''; $('end').value=''; setDurManual(false);
 
   // Pax & discount
   $('ap').value=0; $('wp').value=0; $('cp').value=0; $('ip').value=0;
@@ -8851,6 +8882,46 @@ $('start').addEventListener('change',()=>{
   calc();
 });
 $('duration').addEventListener('input',()=>{
+  const p=parseDurationParts($('duration').value),base=baseDurationText();
+  setDurManual(!!p&&(!base||p.text!==base));
+  autoFillEndDate();
+  calc();
+});
+// Leaving Duration: tidy the text (5d4n -> 5D4N); if it is not a valid
+// "xDyN", go back to the package duration.
+$('duration').addEventListener('blur',()=>{
+  const p=parseDurationParts($('duration').value);
+  if(p)$('duration').value=p.text;
+  else setDurManual(false);
+  autoFillEndDate();
+  calc();
+});
+// Tarikh Tamat typed/picked by hand: Duration follows the new trip length.
+function rememberManualEnd(){
+  const s=$('start').value,e=$('end').value;
+  if(!s||!e)return;
+  const off=Math.round((new Date(e+'T00:00:00')-new Date(s+'T00:00:00'))/86400000);
+  if(Number.isNaN(off)||off<0)return; // half-typed date, e.g. "02" on the way to "26"
+  if(off+1===packageDurationDays())return;
+  const text=`${off+1}D${off}N`,base=baseDurationText();
+  $('duration').value=text;
+  setDurManual(!base||text!==base);
+}
+// 'input' must record the new date BEFORE the generic calc listener runs,
+// because calc() can call autoFillEndDate() and would overwrite it.
+$('end').addEventListener('input',rememberManualEnd);
+$('end').addEventListener('change',()=>{rememberManualEnd();calc();});
+// Leaving the field: an empty date or one before Tarikh Mula goes back to
+// Tarikh Mula + Duration.
+$('end').addEventListener('blur',()=>{
+  rememberManualEnd();
+  autoFillEndDate();
+  calc();
+});
+$('durAutoLink').addEventListener('click',ev=>{
+  ev.preventDefault();
+  setDurManual(false);
+  $('duration').value=baseDurationText();
   autoFillEndDate();
   calc();
 });
